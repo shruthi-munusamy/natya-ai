@@ -356,6 +356,12 @@ function computePoseContext(poseLandmarksList, hands) {
 const STABLE_MS = 1000;
 const CONFIDENCE_THRESHOLD = 0.6;
 
+// The Render backend sleeps after 15 idle minutes and can take most of a
+// minute to cold-start (DEPLOY.md). Say so if the first token is slow, and
+// give up with a retry hint rather than showing loading dots indefinitely.
+const WAKING_NOTICE_MS = 3000;
+const FIRST_TOKEN_TIMEOUT_MS = 90000;
+
 let stableLabel = null;
 let stableSince = 0;
 let lastInterpretedKey = null;
@@ -413,6 +419,23 @@ async function maybeInterpret(mudras, context) {
   showInterpretationLoading();
   let first = true;
   let raw = "";
+  let timedOut = false;
+  // Both timers check the signal: a mudra change aborts the controller, and
+  // a timer could fire before the aborted fetch's catch/finally clears it.
+  const wakingTimer = setTimeout(() => {
+    if (controller.signal.aborted) return;
+    interpretEl.innerHTML =
+      '<span class="placeholder">Waking the server. The first request can take up to a minute.</span>';
+  }, WAKING_NOTICE_MS);
+  const timeoutTimer = setTimeout(() => {
+    if (controller.signal.aborted) return;
+    timedOut = true;
+    controller.abort();
+  }, FIRST_TOKEN_TIMEOUT_MS);
+  const clearTimers = () => {
+    clearTimeout(wakingTimer);
+    clearTimeout(timeoutTimer);
+  };
   try {
     const res = await fetch(`${BACKEND_URL}/interpret/stream`, {
       method: "POST",
@@ -447,6 +470,7 @@ async function maybeInterpret(mudras, context) {
         }
         if (eventType === "token" && data) {
           if (first) {
+            clearTimers();
             interpretEl.textContent = "";
             first = false;
           }
@@ -458,10 +482,18 @@ async function maybeInterpret(mudras, context) {
       }
     }
   } catch (err) {
-    if (err.name !== "AbortError") {
+    if (timedOut) {
+      // lastInterpretedKey stays set, so holding the same mudra doesn't
+      // re-request in a loop; lowering the hand or changing mudra clears
+      // it, and the next stable hold retries.
+      console.warn(`Interpretation timed out after ${FIRST_TOKEN_TIMEOUT_MS / 1000}s with no response`);
+      interpretEl.textContent = "The server is taking longer than usual. Hold the mudra again to retry.";
+    } else if (err.name !== "AbortError") {
       console.error("Interpretation request failed:", err);
       interpretEl.textContent = "Interpretation unavailable — is the server running?";
     }
+  } finally {
+    clearTimers();
   }
 }
 
@@ -595,6 +627,11 @@ async function main() {
   statusEl.textContent = "Live — show a mudra";
   loop();
 }
+
+// Start waking the backend now, while MediaPipe and the models load, so a
+// cold start overlaps with page setup instead of the first interpretation.
+// Fire-and-forget: the interpretation request handles a still-sleeping server.
+fetch(`${BACKEND_URL}/health`).catch(() => {});
 
 main().catch(err => {
   console.error(err);
