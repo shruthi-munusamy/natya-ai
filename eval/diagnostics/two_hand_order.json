@@ -1,0 +1,30 @@
+{
+  "n_val_images": 651,
+  "n_scored": 651,
+  "detection_order_differs_from_label_order": 0.4823348694316436,
+  "accuracy_detection_order_old": 0.9877112135176651,
+  "accuracy_label_order_new": 0.9969278033794163,
+  "accuracy_on_swapped_images_old": 0.9808917197452229,
+  "accuracy_on_swapped_images_new": 1.0,
+  "n_predictions_changed": 6,
+  "mirror_check_n": 200,
+  "mirror_check_label_follows_appearance": 1.0,
+  "classes": [
+    "Anjali",
+    "Berunda",
+    "Garuda",
+    "Kapotham",
+    "Karkatta",
+    "Kartariswastika",
+    "Katakavardhana",
+    "Khatva",
+    "Kilaka",
+    "Nagabandha",
+    "Pasha",
+    "Pushpaputa",
+    "Sakata",
+    "Samputa",
+    "Shanka",
+    "Swastikam"
+  ]
+}

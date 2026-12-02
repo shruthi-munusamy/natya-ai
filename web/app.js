@@ -2,10 +2,15 @@
 // Pipeline: MediaPipe Hands (JS, on-device) -> normalize landmarks ->
 // ONNX classifier (asamyukta if one hand, samyukta if two) -> render.
 
+// Keep this version equal to mediapipe in requirements.txt (the Python
+// package that extracted the training landmarks); tests/test_versions.py
+// checks it. Same-model-file isn't enough: tasks-vision 0.10.3 reported the
+// opposite handedness label to Python 0.10.21 for the same image.
 import { HandLandmarker, PoseLandmarker, FilesetResolver } from
-  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/+esm";
+  "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/+esm";
 import * as ort from
   "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.0/+esm";
+import { orderHandsByHandedness } from "./hand_order.js";
 
 // Point onnxruntime-web at its WASM binaries on the CDN. The ESM build
 // doesn't auto-locate them, so we set this explicitly. numThreads=1 avoids
@@ -132,8 +137,8 @@ function resetBuffer() {
 // --- Landmark smoothing ---
 // MediaPipe landmarks jitter even on a still hand, which shakes the overlay,
 // adds classifier noise and flips pose context. An EMA per landmark slot
-// smooths all three. Slots are by index, not hand identity: a change in hand
-// count resets the state.
+// smooths all three. Slots follow the handedness order set in loop(); a
+// change in hand count resets the state.
 const LANDMARK_SMOOTHING_ALPHA = 0.4; // weight on the new frame; lower = smoother, more lag
 let smoothedHandsState = [];
 let smoothedPoseState = null;
@@ -552,7 +557,10 @@ async function loop() {
     canvas.height = video.videoHeight || 480;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    const hands = smoothHands(results.landmarks || []);
+    // Order by handedness before smoothing, so both the classifier input and
+    // the per-slot EMA see the same hand in the same slot every frame.
+    const hands = smoothHands(orderHandsByHandedness(
+      results.landmarks || [], results.handedness));
     for (const h of hands) drawHand(h);
 
     const rawPred = await predict(hands);
@@ -584,7 +592,7 @@ async function loop() {
 async function main() {
   statusEl.textContent = "Loading MediaPipe…";
   const vision = await FilesetResolver.forVisionTasks(
-    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.3/wasm"
+    "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/wasm"
   );
   handLandmarker = await HandLandmarker.createFromOptions(vision, {
     baseOptions: {

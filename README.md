@@ -93,6 +93,12 @@ An additional ±35° out-of-plane tilt was tested to simulate palm-facing views.
 
 Per-frame predictions fluctuate as a hand moves between shapes. Averaging the softmax output over 10 frames stabilized the decision but not the displayed label. The pose context sent to the LLM ("near chest" vs. "near face") also fluctuated while the hand was stationary. Each change altered the request, so the app repeatedly canceled and restarted the LLM call before any text appeared. The fix combines an EMA filter on raw landmark positions with hysteresis on both the displayed label and the context string. The landmark filter, the softmax average, and the label hysteresis all reset when the hand leaves the frame.
 
+### Two-hand input order and a MediaPipe version mismatch
+
+The two-hand model is trained with the hand MediaPipe labels "Left" in the first slot, but the browser passed hands in detection order, which disagreed with label order in 48% of two-hand validation images. Sorting by label in the browser at first made one image worse, not better. The browser's MediaPipe JS (0.10.3) labelled hands the opposite way from the Python package used for training (0.10.21) on the same image, even though both loaded the same model file. The browser now pins tasks-vision 0.10.21 to match training, sorts the two hands by label (`web/hand_order.js`), and a test fails if the two versions drift apart.
+
+The bug had little measurable effect, because training already flips and swaps the hands as augmentation. Offline, label ordering raises two-hand validation accuracy from 98.77% to 99.69% (6 of 651 predictions change). In headless Chrome with a fake camera showing 48 validation images, the fix made no measurable difference (35 vs. 34 of 37 correct; the one change is a Pushpaputa/Khatva case near 50% confidence). The version change left one-hand results unchanged in the same test (70 of 84 correct before and after). See `eval/diagnostics/two_hand_order.py`.
+
 ### Model deprecation by the LLM provider
 
 The interpreter was originally built against Groq's `llama-3.3-70b-versatile`, which Groq removed from its free tier during the project. Because the model name is defined in a single constant in `src/llm/interpreter.py`, switching to `openai/gpt-oss-120b` required a one-line change.
