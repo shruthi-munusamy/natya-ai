@@ -1,0 +1,43 @@
+{
+  "legacy_model": {
+    "n_train": 8690,
+    "n_heldout_paired": 2175,
+    "best_val_acc_on_legacy": 0.9760919809341431,
+    "all_heldout": {
+      "acc_legacy_landmarks": 0.9760919540229885,
+      "acc_tasks_landmarks": 0.8859770114942529,
+      "legacy_right_tasks_wrong": 216,
+      "tasks_right_legacy_wrong": 20
+    },
+    "problem_classes": {
+      "n": 1181,
+      "acc_legacy_landmarks": 0.9779847586790855,
+      "acc_tasks_landmarks": 0.8831498729889924,
+      "legacy_right_tasks_wrong": 124,
+      "tasks_right_legacy_wrong": 12
+    }
+  },
+  "shipped_model_problem_classes": {
+    "n": 1203,
+    "acc_tasks_landmarks": 0.9476309226932669,
+    "errors": 63
+  },
+  "problem_classes": [
+    "Chandrakala",
+    "Suchi",
+    "Bramaram",
+    "Katakamukha_1",
+    "Katakamukha_2",
+    "Katakamukha_3",
+    "Hamsasyam",
+    "Sikharam",
+    "Kapith",
+    "Mrigasirsha",
+    "Chaturam",
+    "Shukatundam",
+    "Tripathaka",
+    "Mayura",
+    "Mushti"
+  ],
+  "note": "Rebuilt test; the original 222- and 909-image subsets weren't saved."
+}

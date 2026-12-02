@@ -1,0 +1,4 @@
+tilt=35.0 seed=1 val=0.9402 pataka->sarpasirsha=3/81 (6.0 min)
+tilt=35.0 seed=2 val=0.9515 pataka->sarpasirsha=1/81 (5.0 min)
+tilt= 0.0 seed=1 val=0.9565 pataka->sarpasirsha=3/81 (12.6 min)
+tilt= 0.0 seed=2 val=0.9524 pataka->sarpasirsha=2/81 (23.8 min)
