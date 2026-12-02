@@ -1,0 +1,55 @@
+{
+  "judge_model": "qwen/qwen3.8-27b",
+  "n_runs": 3,
+  "source": "eval/llm_faithfulness.json",
+  "summary": {
+    "rag": {
+      "hallucination_rate_runs": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "hallucination_rate_mean": 0.0,
+      "hallucination_rate_sd": 0.0,
+      "unsupported_claim_rate_runs": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "unsupported_claim_rate_mean": 0.0,
+      "unsupported_claim_rate_sd": 0.0,
+      "n_claims_runs": [
+        70,
+        70,
+        70
+      ],
+      "answers_with_same_verdict_every_run": 20,
+      "n_answers": 20,
+      "committed_run_hallucination_rate": 0.0
+    },
+    "no_rag": {
+      "hallucination_rate_runs": [
+        0.85,
+        0.85,
+        0.9
+      ],
+      "hallucination_rate_mean": 0.8666666666666667,
+      "hallucination_rate_sd": 0.028867513459481315,
+      "unsupported_claim_rate_runs": [
+        0.5882352941176471,
+        0.5882352941176471,
+        0.5847457627118644
+      ],
+      "unsupported_claim_rate_mean": 0.5870721169823861,
+      "unsupported_claim_rate_sd": 0.002014681896474281,
+      "n_claims_runs": [
+        119,
+        119,
+        118
+      ],
+      "answers_with_same_verdict_every_run": 19,
+      "n_answers": 20,
+      "committed_run_hallucination_rate": 0.85
+    }
+  }
+}
