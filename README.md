@@ -21,8 +21,8 @@ Identifying the mudra is a classification problem. Explaining its meaning in con
 | One-hand (asamyukta) mudras, 28 classes | 94.52% top-1, 98.32% top-3, macro-F1 0.944 (2,208 held-out samples) |
 | Two-hand (samyukta) mudras, 16 classes | 99.69% top-1, 100% top-3, macro-F1 0.997 (651 held-out samples) |
 | Accuracy on randomly rotated hands | 21% → 94% after rotation augmentation |
-| LLM answers grounded in a canonical viniyoga | 95% with RAG vs. 45% without |
-| LLM answers with a non-canonical meaning | 0% with RAG vs. 10% without |
+| LLM answers grounded in a canonical viniyoga | 100% with RAG vs. 45% without |
+| LLM answers with a non-canonical meaning | 0% with RAG vs. 85% without |
 | Classifier inference | 0.15 ms (one-hand), 0.32 ms (two-hand) median |
 
 The validation data comes from the same studio-style dataset as the training data, so these numbers do not measure live webcam accuracy. See [Limitations](#limitations).
@@ -181,15 +181,16 @@ Full numbers are in [`eval/classifier_metrics.json`](eval/classifier_metrics.jso
 
 ### LLM faithfulness: RAG vs. no RAG
 
-I ran 20 (mudra, context) test cases through the same model with and without retrieval and scored each answer against the canonical knowledge base.
+I ran 20 (mudra, context) test cases through the same model, with the current prompt, with and without retrieval, and scored each answer against the canonical knowledge base.
 
 | Metric | With RAG | Without RAG |
 |---|---|---|
-| Grounded in a canonical viniyoga | **95%** | 45% |
-| Claimed a non-canonical viniyoga | **0%** | 10% |
-| Top meaning matches the given context | **100%** | 20% |
+| Grounded in a canonical viniyoga | **100%** | 45% |
+| Claimed a non-canonical viniyoga | **0%** | 85% |
+| Top meaning matches the given context | **100%** | 40% |
+| Attributed meanings that are non-canonical | **0 of 70** | 70 of 119 |
 
-The grounded rate is 95% rather than 100% because one RAG case returned an empty response due to a temporary Groq API error. Scoring uses a lexical-overlap heuristic rather than semantic entailment, so the full transcripts in [`eval/llm_faithfulness.json`](eval/llm_faithfulness.json) should be reviewed manually. Regenerate with `python scripts/eval_llm.py` (requires `GROQ_API_KEY`).
+The grounded and context checks are lexical-overlap heuristics. The non-canonical check splits each answer into sentences and has a judge model from a different family (`qwen/qwen3.8-27b`) list every meaning each sentence attributes to the mudra and match it to the knowledge base or to none. An earlier version of the eval only checked phrases the model had put in **bold**. It stopped working once the prompt asked for plain prose, and it under-counted: under it, no-RAG answers showed 10% non-canonical claims, against 85% with sentence-level checking. The judge is strict but not uniformly so. For Mayura it counts "pride" and "regal poise" as non-canonical, since the knowledge base lists only the peacock itself and unrelated uses, yet it accepts "the splendor of a divine or heroic figure" as "a famous or renowned person". The full transcripts and every per-sentence judgment are in [`eval/llm_faithfulness.json`](eval/llm_faithfulness.json) for manual review. Regenerate with `python scripts/eval_llm.py` (requires `GROQ_API_KEY`).
 
 ### Latency
 
