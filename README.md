@@ -23,7 +23,7 @@ Identifying the mudra is a classification problem. Explaining its meaning in con
 | Accuracy on randomly rotated hands | 21% → 94% after rotation augmentation |
 | LLM answers grounded in a canonical viniyoga | 95% with RAG vs. 45% without |
 | LLM answers with a non-canonical meaning | 0% with RAG vs. 10% without |
-| Classifier inference (one-hand model) | 0.17 ms median |
+| Classifier inference | 0.15 ms (one-hand), 0.32 ms (two-hand) median |
 
 The validation data comes from the same studio-style dataset as the training data, so these numbers do not measure live webcam accuracy. See [Limitations](#limitations).
 
@@ -195,12 +195,14 @@ The grounded rate is 95% rather than 100% because one RAG case returned an empty
 
 | Stage | P50 | P95 | Mean |
 |---|---|---|---|
-| Asamyukta classifier inference¹ | 0.17 ms | 0.56 ms | 0.23 ms |
-| Samyukta classifier inference¹ | 0.01 ms | 0.01 ms | 0.01 ms |
-| LLM time to first token (HTTP, Groq) | 679 ms | 1567 ms | 787 ms |
-| End to end² (classify → first token) | ~679 ms | ~1568 ms | ~787 ms |
+| Asamyukta classifier inference¹ | 0.15 ms | 2.35 ms | 0.57 ms |
+| Samyukta classifier inference¹ | 0.32 ms | 2.81 ms | 0.70 ms |
+| LLM time to first token (HTTP, Groq) | 413 ms | 1171 ms | 547 ms |
+| End to end² (classify → first token) | ~413 ms | ~1173 ms | ~548 ms |
 
-¹ Measured with onnxruntime's native CPU backend as a proxy for the browser's WASM backend, which is slower. In both cases, the LLM call exceeds classifier inference by more than three orders of magnitude.
+Measured on an Apple M1 (8 cores, 16 GB RAM, macOS 14.5) with Python 3.11 and onnxruntime 1.26.0: 200 classifier runs per model after 10 warm-up runs, and 10 LLM requests to a local server calling Groq over a home connection. The classifier P95 and mean are sensitive to other load on the machine; the medians are the stable figures. Both classifiers are the shipped INT8 attention models.
+
+¹ Measured with onnxruntime's native CPU backend as a proxy for the browser's WASM backend, which is slower. At the median, the LLM call takes more than 1,000 times as long as either classifier.
 ² Excludes the 1-second stability delay (`STABLE_MS` in `web/app.js`), which is a deliberate UX choice that prevents the app from reacting to transitional hand shapes. Regenerate with `python scripts/eval_latency.py` while the server is running.
 
 ## Limitations
