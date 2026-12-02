@@ -551,7 +551,10 @@ let lastVideoTime = -1;
 async function loop() {
   if (video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime;
-    const results = handLandmarker.detectForVideo(video, performance.now());
+    // IMAGE mode, as in training (src/features/extractor.py): every frame runs
+    // palm detection. VIDEO mode tracks the first hand and suppressed a second
+    // palm that overlapped it, missing one hand in two-hand mudras like Anjali.
+    const results = handLandmarker.detect(video);
 
     canvas.width = video.videoWidth || 640;
     canvas.height = video.videoHeight || 480;
@@ -599,8 +602,9 @@ async function main() {
       modelAssetPath:
         "https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task",
     },
-    runningMode: "VIDEO",
+    runningMode: "IMAGE",
     numHands: 2,
+    minHandDetectionConfidence: 0.5,
   });
 
   // Pose only supplies coarse context for the LLM, so the lite model is

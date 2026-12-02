@@ -12,5 +12,6 @@ original checkpoints were overwritten.
 | `rotation_test.py` | `rotation_test.json` | Accuracy under rotation; upright Chandrakala/Bramaram; Pataka→Sarpasirsha |
 | `pataka_seeds.py` | `pataka_seeds.txt` | Pataka→Sarpasirsha across two more training seeds |
 | `two_hand_order.py` | `two_hand_order.json` | Two-hand slot order and MediaPipe's handedness labels |
+| `browser/make_images.py`, `browser/run.mjs` | `browser/results.json` | The app in headless Chrome with a fake camera, before and after the IMAGE-mode fix |
 
 `common.py` reproduces the shipped train/validation split by image index.
