@@ -18,14 +18,14 @@ Identifying the mudra is a classification problem. Explaining its meaning in con
 
 | | Result |
 |---|---|
-| One-hand (asamyukta) mudras, 28 classes | 95.59% top-1, 98.43% top-3, macro-F1 0.955 on 1,656 test images (validation: 95.59%) |
-| Two-hand (samyukta) mudras, 16 classes | 99.59% top-1, 100% top-3, macro-F1 0.994 on 489 test images (validation: 99.59%) |
+| One-hand (asamyukta) mudras, 28 classes | 94.89% ± 0.53 top-1 on 1,656 test images (validation: 95.10% ± 0.30) |
+| Two-hand (samyukta) mudras, 16 classes | 99.59% ± 0.14 top-1 on 489 test images (validation: 99.75% ± 0.09) |
 | Accuracy on randomly rotated hands (in-plane) | 21% → 95% after rotation augmentation |
 | LLM answers grounded in a canonical viniyoga | 100% with RAG vs. 45% without |
 | LLM answers with a non-canonical meaning | 0% with RAG vs. 85% without |
 | Classifier inference | 0.15 ms (one-hand), 0.32 ms (two-hand) median |
 
-The data is split 70/15/15 into train, validation and test, stratified by class with seed 42. Validation only picks the best training epoch; the test split is used for nothing but these numbers. All three splits come from the same studio-style dataset, so they do not measure live webcam accuracy. See [Limitations](#limitations).
+The data is split 70/15/15 into train, validation and test, stratified by class with seed 42. Validation only picks the best training epoch; the test split is used for nothing but these numbers. Accuracies are the mean ± standard deviation over 5 training seeds (42, 1, 2, 3, 4) on that fixed split (`scripts/eval_seeds.py`). The shipped models are the seed-42 runs, which score 95.59% (one-hand) and 99.59% (two-hand) on test; the one-hand figure is the best of the five seeds. All three splits come from the same studio-style dataset, so they do not measure live webcam accuracy. See [Limitations](#limitations).
 
 ## How it works
 
@@ -107,7 +107,7 @@ The interpreter was originally built against Groq's `llama-3.3-70b-versatile`, w
 
 ## Design decisions
 
-**Two classifiers, split by hand count.** One-hand and two-hand mudras are geometrically different problems. Attention over the 21 keypoints helps the one-hand model separate shapes that differ only in relative finger geometry, such as the Katakamukha variants. On two-hand mudras, the attention model and an MLP baseline originally performed equally. After retraining on the corrected landmarks, the attention model leads on the test split (99.59% vs. 97.75%; one-hand: 95.59% vs. 87.86%). This result suggests that landmark noise, and not only the small sample size, caused the original tie.
+**Two classifiers, split by hand count.** One-hand and two-hand mudras are geometrically different problems. Attention over the 21 keypoints helps the one-hand model separate shapes that differ only in relative finger geometry, such as the Katakamukha variants. On two-hand mudras, the attention model and an MLP baseline originally performed equally. After retraining on the corrected landmarks, the attention model leads on the test split across 5 seeds (99.59% ± 0.14 vs. 97.75% ± 0.14 for the MLP; one-hand: 94.89% ± 0.53 vs. 87.54% ± 0.30). This result suggests that landmark noise, and not only the small sample size, caused the original tie.
 
 **RAG instead of fine-tuning.** Viniyoga interpretation is selection from a curated set of meanings that grows over time, not a fixed label space. Retrieval makes every answer traceable to a specific knowledge base entry, and adding or correcting a meaning requires no retraining.
 
@@ -185,7 +185,7 @@ The tables use the classifier's raw labels, which follow the dataset's spellings
 |---|---|
 | ![asamyukta confusion matrix](eval/confusion_matrix_asamyukta.png) | ![samyukta confusion matrix](eval/confusion_matrix_samyukta.png) |
 
-The tables and confusion matrices are for the test split. Full numbers, including validation, are in [`eval/classifier_metrics.json`](eval/classifier_metrics.json). Regenerate them with `python scripts/eval_all_classifiers.py`.
+The tables and confusion matrices are for the shipped (seed-42) models on the test split. Full numbers, including validation, are in [`eval/classifier_metrics.json`](eval/classifier_metrics.json). Regenerate them with `python scripts/eval_all_classifiers.py`; the per-seed results are in [`eval/seed_results.json`](eval/seed_results.json) (`python scripts/eval_seeds.py`).
 
 ### LLM faithfulness: RAG vs. no RAG
 
@@ -254,6 +254,7 @@ python -m src.kb.retrieval
 
 # 7. Run the eval suite
 python scripts/eval_all_classifiers.py
+python scripts/eval_seeds.py      # retrains seeds 1-4 of each model; about 15 minutes on an M1
 python scripts/eval_llm.py
 python scripts/eval_latency.py   # needs the server running (step 9) in another terminal
 
