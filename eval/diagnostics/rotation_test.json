@@ -1,61 +1,62 @@
 {
   "epochs": 80,
-  "n_val": 2208,
+  "split": "test",
+  "n_test": 1656,
   "models": {
     "no_rotation": {
-      "best_val_acc": 0.967391312122345,
+      "best_val_acc": 0.9667873978614807,
       "plain": {
-        "acc": 0.967391304347826,
-        "pataka_as_sarpasirsha": 0.0,
-        "n_pataka": 81
+        "acc": 0.9553140096618358,
+        "pataka_as_sarpasirsha": 0.01639344262295082,
+        "n_pataka": 61
       },
       "random_rotation": {
-        "acc": 0.2078804347826087
+        "acc": 0.18115942028985507
       },
       "random_roll": {
-        "acc": 0.25317028985507245
+        "acc": 0.2107487922705314
       },
       "upright": {
-        "acc": 0.6494565217391305,
-        "Chandrakala_recall": 0.07142857142857142,
-        "Bramaram_recall": 0.7866666666666666
+        "acc": 0.6407004830917874,
+        "Chandrakala_recall": 0.0,
+        "Bramaram_recall": 0.8571428571428571
       }
     },
     "roll_tilt35": {
-      "best_val_acc": 0.9492753744125366,
+      "best_val_acc": 0.941425085067749,
       "plain": {
-        "acc": 0.9492753623188406,
-        "pataka_as_sarpasirsha": 0.012345679012345678,
-        "n_pataka": 81
+        "acc": 0.9335748792270532,
+        "pataka_as_sarpasirsha": 0.04918032786885246,
+        "n_pataka": 61
       },
       "random_rotation": {
-        "acc": 0.9402173913043478
+        "acc": 0.9160628019323671
       },
       "random_roll": {
-        "acc": 0.9442934782608695
+        "acc": 0.927536231884058
       },
       "upright": {
-        "acc": 0.9501811594202898,
-        "Chandrakala_recall": 0.9880952380952381,
-        "Bramaram_recall": 0.96
+        "acc": 0.9311594202898551,
+        "Chandrakala_recall": 0.9841269841269841,
+        "Bramaram_recall": 0.9107142857142857
       }
     },
     "shipped": {
       "plain": {
-        "acc": 0.9451992753623188,
-        "pataka_as_sarpasirsha": 0.012345679012345678,
-        "n_pataka": 81
+        "acc": 0.9559178743961353,
+        "pataka_as_sarpasirsha": 0.01639344262295082,
+        "n_pataka": 61
       },
       "random_rotation": {
-        "acc": 0.6403985507246377
+        "acc": 0.7192028985507246
       },
       "random_roll": {
-        "acc": 0.9393115942028986
+        "acc": 0.9541062801932367
       },
       "upright": {
-        "acc": 0.9442934782608695,
-        "Chandrakala_recall": 0.9761904761904762,
-        "Bramaram_recall": 0.96
+        "acc": 0.9547101449275363,
+        "Chandrakala_recall": 0.9841269841269841,
+        "Bramaram_recall": 0.9285714285714286
       }
     }
   }

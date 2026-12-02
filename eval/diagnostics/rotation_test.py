@@ -10,14 +10,14 @@ lr 1e-3), changing only the augmentation:
   roll_tilt35   flip + roll +/-180 deg + tilt +/-35 deg (7682149)
   shipped       flip + roll +/-180 deg (2be0c9c), loaded from checkpoints/
 
-Each is scored on the held-out validation split:
+Variants pick their best epoch on val. Each is scored on the test split:
   plain            unchanged
   random_rotation  roll +/-180 and tilt +/-35, seed 0 (as stress.py, whose
                    random_rotate defaulted to 35 deg tilt at the time)
   random_roll      roll +/-180 only, seed 0
   upright          each hand rotated in-plane so wrist->middle MCP points up
 plus per-class upright recall for Chandrakala and Bramaram, and the share of
-held-out Pataka (dataset label "Pathaka") predicted as Sarpasirsha.
+test-split Pataka (dataset label "Pathaka") predicted as Sarpasirsha.
 
 Training takes a few minutes per variant on an M1 (MPS). Run from the repo root:
     python eval/diagnostics/rotation_test.py
@@ -70,18 +70,19 @@ def main():
     split = asamyukta_split()
     names = split["class_names"]
     x = split["x_by_index"]
-    x_tr, x_va = x[split["train_idx"]], x[split["val_idx"]]
-    y_tr, y_va = split["y_train"], split["y_val"]
+    x_tr, x_va, x_te = x[split["train_idx"]], x[split["val_idx"]], x[split["test_idx"]]
+    y_tr, y_va, y_te = split["y_train"], split["y_val"], split["y_test"]
 
     results = {}
     for name, rotate_prob, tilt in [("no_rotation", 0.0, 0.0), ("roll_tilt35", 0.8, 35.0)]:
         print(f"Training {name} ({EPOCHS} epochs)")
         best, model = train_variant(x_tr, y_tr, x_va, y_va, len(names), EPOCHS, rotate_prob, tilt)
-        results[name] = {"best_val_acc": best, **score(model, x_va, y_va, names)}
+        results[name] = {"best_val_acc": best, **score(model, x_te, y_te, names)}
     shipped = load_attention(REPO / "checkpoints/asamyukta_attention.pt", len(names))
-    results["shipped"] = score(shipped, x_va, y_va, names)
+    results["shipped"] = score(shipped, x_te, y_te, names)
 
-    OUT.write_text(json.dumps({"epochs": EPOCHS, "n_val": int(len(y_va)), "models": results}, indent=2))
+    OUT.write_text(json.dumps({"epochs": EPOCHS, "split": "test", "n_test": int(len(y_te)),
+                               "models": results}, indent=2))
     print(json.dumps(results, indent=2))
 
 

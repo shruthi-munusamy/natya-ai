@@ -7,6 +7,34 @@ COORDS = 3
 HAND_FEATURE_DIM = HAND_LANDMARKS * COORDS  # 63
 TWO_HAND_FEATURE_DIM = 2 * HAND_FEATURE_DIM  # 126
 SAMYUKTA_MIN_PER_CLASS = 30
+VAL_SIZE = 0.15
+TEST_SIZE = 0.15
+
+
+def split_indices(y: np.ndarray, val_size: float = VAL_SIZE, test_size: float = TEST_SIZE,
+                  seed: int = 42):
+    """Stratified train/val/test positions into y. The test split is taken
+    first, so it doesn't change if val_size does. Validation picks the best
+    epoch; the test split is only used for the reported numbers."""
+    pos = np.arange(len(y))
+    rest, test = train_test_split(pos, test_size=test_size, stratify=y, random_state=seed)
+    train, val = train_test_split(rest, test_size=val_size / (1 - test_size),
+                                  stratify=y[rest], random_state=seed)
+    return train, val, test
+
+
+def _split_result(x, y, rows, class_names, val_size, test_size, seed):
+    tr, va, te = split_indices(y, val_size, test_size, seed)
+    return {
+        "x_train": x[tr], "y_train": y[tr],
+        "x_val": x[va], "y_val": y[va],
+        "x_test": x[te], "y_test": y[te],
+        # dataset row indices, so diagnostics can line up images across runs
+        "idx_train": rows[tr], "idx_val": rows[va], "idx_test": rows[te],
+        "class_names": class_names,
+        "n_classes": len(class_names),
+        "n_train": len(tr), "n_val": len(va), "n_test": len(te),
+    }
 
 
 def load_landmark_cache(path: str = "data/landmarks.npz"):
@@ -94,7 +122,8 @@ def random_rotate(
 
 def build_asamyukta_dataset(
     cache_path: str = "data/landmarks.npz",
-    val_size: float = 0.2,
+    val_size: float = VAL_SIZE,
+    test_size: float = TEST_SIZE,
     seed: int = 42,
 ):
     data = load_landmark_cache(cache_path)
@@ -107,6 +136,7 @@ def build_asamyukta_dataset(
     print(f"Gesture types in cache: {np.unique(gesture_types)}")
 
     mask = filter_asamyukta(gesture_types, hand_present)
+    rows = np.where(mask)[0]
     features = features[mask]
     labels = labels[mask]
     label_names = label_names[mask]
@@ -120,22 +150,7 @@ def build_asamyukta_dataset(
     id_to_idx = {lid: i for i, lid in enumerate(unique_ids)}
     y = np.array([id_to_idx[l] for l in labels], dtype=np.int64)
     class_names = [str(label_names[labels == lid][0]) for lid in unique_ids]
-
-    x_train, x_val, y_train, y_val = train_test_split(
-        normalized, y, test_size=val_size, stratify=y, random_state=seed
-    )
-
-    return {
-        "x_train": x_train,
-        "y_train": y_train,
-        "x_val": x_val,
-        "y_val": y_val,
-        "class_names": class_names,
-        "n_classes": len(unique_ids),
-        "n_train": len(y_train),
-        "n_val": len(y_val),
-    }
-
+    return _split_result(normalized, y, rows, class_names, val_size, test_size, seed)
 
 
 def filter_samyukta(gesture_types: np.ndarray, hand_present: np.ndarray):
@@ -192,7 +207,8 @@ def horizontal_flip_two_hands(two_hand_features: np.ndarray) -> np.ndarray:
 
 def build_samyukta_dataset(
     cache_path: str = "data/landmarks.npz",
-    val_size: float = 0.2,
+    val_size: float = VAL_SIZE,
+    test_size: float = TEST_SIZE,
     seed: int = 42,
     min_per_class: int = SAMYUKTA_MIN_PER_CLASS,
 ):
@@ -204,6 +220,7 @@ def build_samyukta_dataset(
     hand_present = data["hand_present"]
 
     mask = filter_samyukta(gesture_types, hand_present)
+    rows = np.where(mask)[0]
     features = features[mask]
     labels = labels[mask]
     label_names = label_names[mask]
@@ -217,6 +234,7 @@ def build_samyukta_dataset(
         print(f"Dropping {len(dropped)} classes with <{min_per_class} samples: "
               + ", ".join(f"{n}({c})" for n, c in dropped))
     keep_mask = np.isin(labels, list(keep_ids))
+    rows = rows[keep_mask]
     features = features[keep_mask]
     labels = labels[keep_mask]
     label_names = label_names[keep_mask]
@@ -228,18 +246,4 @@ def build_samyukta_dataset(
     id_to_idx = {lid: i for i, lid in enumerate(unique_ids)}
     y = np.array([id_to_idx[l] for l in labels], dtype=np.int64)
     class_names = [str(label_names[labels == lid][0]) for lid in unique_ids]
-
-    x_train, x_val, y_train, y_val = train_test_split(
-        normalized, y, test_size=val_size, stratify=y, random_state=seed
-    )
-
-    return {
-        "x_train": x_train,
-        "y_train": y_train,
-        "x_val": x_val,
-        "y_val": y_val,
-        "class_names": class_names,
-        "n_classes": len(unique_ids),
-        "n_train": len(y_train),
-        "n_val": len(y_val),
-    }
+    return _split_result(normalized, y, rows, class_names, val_size, test_size, seed)

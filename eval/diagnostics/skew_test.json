@@ -1,26 +1,26 @@
 {
   "legacy_model": {
-    "n_train": 8690,
-    "n_heldout_paired": 2175,
-    "best_val_acc_on_legacy": 0.9760919809341431,
-    "all_heldout": {
-      "acc_legacy_landmarks": 0.9760919540229885,
-      "acc_tasks_landmarks": 0.8859770114942529,
-      "legacy_right_tasks_wrong": 216,
-      "tasks_right_legacy_wrong": 20
+    "n_train": 7607,
+    "n_test_paired": 1631,
+    "best_val_acc_on_legacy": 0.9754148721694946,
+    "all_test": {
+      "acc_legacy_landmarks": 0.9724095646842428,
+      "acc_tasks_landmarks": 0.8773758430410791,
+      "legacy_right_tasks_wrong": 167,
+      "tasks_right_legacy_wrong": 12
     },
     "problem_classes": {
-      "n": 1181,
-      "acc_legacy_landmarks": 0.9779847586790855,
-      "acc_tasks_landmarks": 0.8831498729889924,
-      "legacy_right_tasks_wrong": 124,
-      "tasks_right_legacy_wrong": 12
+      "n": 887,
+      "acc_legacy_landmarks": 0.9751972942502819,
+      "acc_tasks_landmarks": 0.8568207440811725,
+      "legacy_right_tasks_wrong": 112,
+      "tasks_right_legacy_wrong": 7
     }
   },
   "shipped_model_problem_classes": {
-    "n": 1203,
-    "acc_tasks_landmarks": 0.9476309226932669,
-    "errors": 63
+    "n": 901,
+    "acc_tasks_landmarks": 0.9611542730299667,
+    "errors": 35
   },
   "problem_classes": [
     "Chandrakala",

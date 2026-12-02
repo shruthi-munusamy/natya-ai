@@ -1,7 +1,10 @@
 """Combined eval for the two deployed classifiers (asamyukta and samyukta
-attention models, as exported to ONNX). Writes per-class F1, top-1/top-3,
-macro/weighted averages and confusion matrices to JSON, plus a confusion
-matrix PNG per model for the README.
+attention models, as exported to ONNX).
+
+The test split is the headline: it is never used for training or for
+picking the best epoch. Validation numbers are reported next to it. Writes
+per-class F1, top-1/top-3 and macro/weighted F1 on the test split, the
+confusion matrices to JSON, and a test-split confusion matrix PNG per model.
 """
 import json
 import sys
@@ -26,6 +29,17 @@ def top_k_accuracy(logits: np.ndarray, y_true: np.ndarray, k: int) -> float:
     return float(np.mean([y in row for y, row in zip(y_true, topk)]))
 
 
+def summary(logits, y):
+    preds = logits.argmax(axis=1)
+    return {
+        "n": int(len(y)),
+        "top1_accuracy": float(np.mean(preds == y)),
+        "top3_accuracy": top_k_accuracy(logits, y, 3),
+        "macro_f1": float(f1_score(y, preds, average="macro", zero_division=0)),
+        "weighted_f1": float(f1_score(y, preds, average="weighted", zero_division=0)),
+    }
+
+
 def eval_model(name, checkpoint_path, model_cls, build_dataset_fn, figsize):
     ckpt = torch.load(checkpoint_path, map_location="cpu", weights_only=False)
     class_names = ckpt["class_names"]
@@ -34,29 +48,27 @@ def eval_model(name, checkpoint_path, model_cls, build_dataset_fn, figsize):
     model.eval()
 
     data = build_dataset_fn()
-    x_val = torch.from_numpy(data["x_val"]).float()
-    y_val = data["y_val"]
-
     with torch.no_grad():
-        logits = model(x_val).numpy()
-    preds = logits.argmax(axis=1)
+        logits = {s: model(torch.from_numpy(data[f"x_{s}"]).float()).numpy() for s in ("val", "test")}
+    y_test = data["y_test"]
+    preds = logits["test"].argmax(axis=1)
 
     report = classification_report(
-        y_val, preds, target_names=class_names, digits=3, output_dict=True, zero_division=0
+        y_test, preds, target_names=class_names, digits=3, output_dict=True, zero_division=0
     )
-    cm = confusion_matrix(y_val, preds).tolist()
+    cm = confusion_matrix(y_test, preds).tolist()
 
     metrics = {
         "checkpoint": checkpoint_path,
         "arch": ckpt["arch"],
+        "seed": ckpt.get("seed"),
+        "epochs": ckpt.get("epochs"),
         "n_classes": len(class_names),
-        "n_val": int(len(y_val)),
+        "n_train": int(data["n_train"]),
         "class_names": class_names,
-        "top1_accuracy": float(np.mean(preds == y_val)),
-        "top3_accuracy": top_k_accuracy(logits, y_val, 3),
-        "macro_f1": float(f1_score(y_val, preds, average="macro", zero_division=0)),
-        "weighted_f1": float(f1_score(y_val, preds, average="weighted", zero_division=0)),
-        "per_class": {
+        "test": summary(logits["test"], y_test),
+        "val": summary(logits["val"], data["y_val"]),
+        "per_class_test": {
             cls: {
                 "precision": report[cls]["precision"],
                 "recall": report[cls]["recall"],
@@ -65,7 +77,7 @@ def eval_model(name, checkpoint_path, model_cls, build_dataset_fn, figsize):
             }
             for cls in class_names
         },
-        "confusion_matrix": cm,
+        "confusion_matrix_test": cm,
     }
 
     fig, ax = plt.subplots(figsize=figsize)
@@ -73,7 +85,7 @@ def eval_model(name, checkpoint_path, model_cls, build_dataset_fn, figsize):
                 cmap="Blues", ax=ax, cbar=False)
     ax.set_xlabel("Predicted")
     ax.set_ylabel("True")
-    ax.set_title(f"{name} confusion matrix ({ckpt['arch']})")
+    ax.set_title(f"{name} confusion matrix, test split ({ckpt['arch']})")
     plt.xticks(rotation=45, ha="right")
     plt.yticks(rotation=0)
     plt.tight_layout()
@@ -81,8 +93,9 @@ def eval_model(name, checkpoint_path, model_cls, build_dataset_fn, figsize):
     plt.savefig(png_path, dpi=120)
     plt.close(fig)
 
-    print(f"{name}: top1={metrics['top1_accuracy']:.4f}  top3={metrics['top3_accuracy']:.4f}  "
-          f"macro_f1={metrics['macro_f1']:.4f}  weighted_f1={metrics['weighted_f1']:.4f}")
+    t, v = metrics["test"], metrics["val"]
+    print(f"{name}: test top1={t['top1_accuracy']:.4f} top3={t['top3_accuracy']:.4f} "
+          f"macro_f1={t['macro_f1']:.4f} (n={t['n']})  |  val top1={v['top1_accuracy']:.4f} (n={v['n']})")
     print(f"  saved {png_path}")
     return metrics
 

@@ -4,8 +4,8 @@ handedness label) cost the two-hand classifier?
 Training puts the hand MediaPipe labels "Left" in slot 0 (see
 src/features/extractor.py). Until this fix, web/app.js passed hands in
 MediaPipe's detection order. This script re-runs the Tasks HandLandmarker on
-the held-out two-hand validation images and scores the shipped two-hand
-model with both orderings. It also checks that the label follows the image
+the two-hand test-split images and scores the shipped two-hand model with
+both orderings. It also checks that the label follows the image
 content: on a horizontally flipped image, the hand labelled "Left" should be
 the original "Right" hand, mirrored. If so, mirroring the input swaps the
 labels, which is why the browser must give MediaPipe the raw, unmirrored
@@ -24,8 +24,10 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
+import contextlib
+import io
+
 from PIL import ImageOps
-from sklearn.model_selection import train_test_split
 from tqdm import tqdm
 
 import mediapipe as mp
@@ -34,28 +36,17 @@ from mediapipe.tasks.python.core.base_options import BaseOptions
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from src.data.loader import load_mudra_dataset
-from src.data.preprocess import (SAMYUKTA_MIN_PER_CLASS, filter_samyukta,
-                                 load_landmark_cache, normalize_two_hands)
+from src.data.preprocess import build_samyukta_dataset, normalize_two_hands
 from src.features.extractor import HAND_MODEL_URL, _ensure_model
 
 OUT = Path("eval/diagnostics/two_hand_order.json")
 
 
-def samyukta_val_indices():
-    """Dataset indices of the two-hand validation split, reproducing
-    build_samyukta_dataset's filter and split exactly (the split depends
-    only on the labels, their count and the seed)."""
-    d = load_landmark_cache()
-    labels = d["labels"]
-    idx = np.where(filter_samyukta(d["gesture_types"], d["hand_present"]))[0]
-    ids, counts = np.unique(labels[idx], return_counts=True)
-    keep = set(ids[counts >= SAMYUKTA_MIN_PER_CLASS].tolist())
-    idx = idx[np.isin(labels[idx], list(keep))]
-    lab = labels[idx]
-    order = {lid: i for i, lid in enumerate(np.unique(lab))}
-    y = np.array([order[l] for l in lab])
-    _, val_idx, _, y_val = train_test_split(idx, y, test_size=0.2, stratify=y, random_state=42)
-    return val_idx, y_val
+def samyukta_test_indices():
+    """Dataset row indices and labels of the two-hand test split."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        d = build_samyukta_dataset()
+    return d["idx_test"], d["y_test"]
 
 
 def flat(lms):
@@ -70,10 +61,10 @@ def main():
         running_mode=vision.RunningMode.IMAGE, num_hands=2, min_hand_detection_confidence=0.5,
     ))
     ds = load_mudra_dataset()["train"]
-    val_idx, y_val = samyukta_val_indices()
+    val_idx, y_val = samyukta_test_indices()
 
     rows, flip_checks = [], []
-    for i, y in tqdm(list(zip(val_idx, y_val)), desc="two-hand val"):
+    for i, y in tqdm(list(zip(val_idx, y_val)), desc="two-hand test"):
         img = ds[int(i)]["image"].convert("RGB")
         r = detector.detect(mp.Image(image_format=mp.ImageFormat.SRGB, data=np.array(img)))
         labels = [h[0].category_name for h in r.handedness]
@@ -108,7 +99,7 @@ def main():
     new_acc, new_pred = accuracy(2)
     swapped = np.array([r[3] for r in rows])
     result = {
-        "n_val_images": int(len(val_idx)),
+        "n_test_images": int(len(val_idx)),
         "n_scored": len(rows),
         "detection_order_differs_from_label_order": float(swapped.mean()),
         "accuracy_detection_order_old": old_acc,

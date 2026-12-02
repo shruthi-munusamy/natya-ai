@@ -99,7 +99,7 @@ def main():
     print(f"Device: {args.device}")
 
     data = build_asamyukta_dataset(seed=args.split_seed)
-    print(f"Classes: {data['n_classes']}, train: {data['n_train']}, val: {data['n_val']}\n")
+    print(f"Classes: {data['n_classes']}, train: {data['n_train']}, val: {data['n_val']}, test: {data['n_test']} (not used here)\n")
 
     out = Path(args.checkpoint_dir)
     out.mkdir(parents=True, exist_ok=True)

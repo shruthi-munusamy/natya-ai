@@ -18,14 +18,14 @@ Identifying the mudra is a classification problem. Explaining its meaning in con
 
 | | Result |
 |---|---|
-| One-hand (asamyukta) mudras, 28 classes | 94.52% top-1, 98.32% top-3, macro-F1 0.944 (2,208 held-out samples) |
-| Two-hand (samyukta) mudras, 16 classes | 99.69% top-1, 100% top-3, macro-F1 0.997 (651 held-out samples) |
-| Accuracy on randomly rotated hands | 21% → 94% after rotation augmentation |
+| One-hand (asamyukta) mudras, 28 classes | 95.59% top-1, 98.43% top-3, macro-F1 0.955 on 1,656 test images (validation: 95.59%) |
+| Two-hand (samyukta) mudras, 16 classes | 99.59% top-1, 100% top-3, macro-F1 0.994 on 489 test images (validation: 99.59%) |
+| Accuracy on randomly rotated hands (in-plane) | 21% → 95% after rotation augmentation |
 | LLM answers grounded in a canonical viniyoga | 100% with RAG vs. 45% without |
 | LLM answers with a non-canonical meaning | 0% with RAG vs. 85% without |
 | Classifier inference | 0.15 ms (one-hand), 0.32 ms (two-hand) median |
 
-The validation data comes from the same studio-style dataset as the training data, so these numbers do not measure live webcam accuracy. See [Limitations](#limitations).
+The data is split 70/15/15 into train, validation and test, stratified by class with seed 42. Validation only picks the best training epoch; the test split is used for nothing but these numbers. All three splits come from the same studio-style dataset, so they do not measure live webcam accuracy. See [Limitations](#limitations).
 
 ## How it works
 
@@ -75,21 +75,21 @@ Live webcam testing repeatedly confused mudras that are visually distinct, such 
 
 To confirm the cause, I ran the same classifier on 222 dataset images using landmarks from each API. Legacy landmarks, which match the training data, scored 100%. Tasks landmarks, which match what the browser sends, scored 88.3%. Every error was an image that the legacy landmarks classified correctly and the Tasks landmarks did not.
 
-That original script wasn't saved, so I later rebuilt the test (`eval/diagnostics/skew_test.py`) with only held-out images. A model trained on legacy landmarks scored 97.6% on legacy landmarks and 88.6% on Tasks landmarks for the same 2,175 images (97.8% vs. 88.3% on the 1,181 images of the classes that failed live). The errors are mostly but not entirely one-directional: 216 images were right with legacy landmarks and wrong with Tasks landmarks, and 20 the other way.
+That original script wasn't saved, so I later rebuilt the test (`eval/diagnostics/skew_test.py`) on the test split. A model trained on legacy landmarks scored 97.2% on legacy landmarks and 87.7% on Tasks landmarks for the same 1,631 images (97.5% vs. 85.7% on the 887 images of the classes that failed live). The errors are mostly but not entirely one-directional: 167 images were right with legacy landmarks and wrong with Tasks landmarks, and 12 the other way.
 
 The extraction script now uses the Tasks API with the same model files that the browser loads. Landmarks were re-extracted for all 28,431 images, and both classifiers were retrained.
 
-The first evaluation of the retrained model also scored 100%, which was inconsistent with the overall validation accuracy. On inspection, 81% of those 222 images were in the training set, so the test largely measured memorization. Repeating the evaluation on 909 held-out images from the same affected classes gave 96.4%, with residual confusion involving Katakamukha_1 and Tripataka. The currently shipped model, which also has the rotation fix below, scores 94.8% on all 1,203 held-out images of those classes.
+The first evaluation of the retrained model also scored 100%, which was inconsistent with the overall validation accuracy. On inspection, 81% of those 222 images were in the training set, so the test largely measured memorization. Repeating the evaluation on 909 held-out images from the same affected classes gave 96.4%, with residual confusion involving Katakamukha_1 and Tripataka. The currently shipped model, which also has the rotation fix below, scores 96.1% on the 901 test images of those classes.
 
-One-hand validation accuracy decreased after this fix (97.70% → 96.20%). This decrease is expected. The earlier figure was measured on the same type of landmarks used in training, which is the condition that concealed the defect. The new figure reflects the landmarks that the browser sends.
+One-hand validation accuracy (on the 80/20 split used at the time) decreased after this fix (97.70% → 96.20%). This decrease is expected. The earlier figure was measured on the same type of landmarks used in training, which is the condition that concealed the defect. The new figure reflects the landmarks that the browser sends.
 
 ### Orientation used as a shortcut feature
 
 After that fix, two mudras were still misclassified live. Chandrakala was classified as Suchi, and Bramaram as Katakamukha_1, despite 97–99% validation recall. The dataset photographs hands almost entirely side-on, at a fixed tilt for each class. In 80% of Chandrakala samples, the axis from the wrist to the middle knuckle lies 48–79° from vertical. The normalization step removed position and scale but not rotation, so the classifier learned tilt as a feature.
 
-Rotating validation hands to an upright orientation reproduced the problem offline, with 0% accuracy on upright Chandrakala and 21% overall under random rotation (in-plane roll plus ±35° tilt). Adding random in-plane rotation during training (`random_rotate` in `src/data/preprocess.py`) fixed it, at a cost of about 1.7 points of standard validation accuracy (96.20% → 94.52%). In the rebuilt test (`eval/diagnostics/rotation_test.py`, retraining the pre-fix model with the same settings), upright Chandrakala goes from 7% to 98% and accuracy under random in-plane rotation from 25% to 94%. The shipped model was trained without tilt, so with ±35° tilt added to the test it scores 64%.
+Rotating validation hands to an upright orientation reproduced the problem offline, with 0% accuracy on upright Chandrakala and 21% overall under random rotation (in-plane roll plus ±35° tilt). Adding random in-plane rotation during training (`random_rotate` in `src/data/preprocess.py`) fixed it, at a cost of about 1.7 points of validation accuracy at the time (96.20% → 94.52%, old 80/20 split). In the rebuilt test on the test split (`eval/diagnostics/rotation_test.py`, retraining the pre-fix model with the same settings), upright Chandrakala goes from 0% to 98% and accuracy under random in-plane rotation from 21% to 95%. The shipped model was trained without tilt, so with ±35° tilt added to the test it scores 72%.
 
-An additional ±35° out-of-plane tilt was tested to simulate palm-facing views. It caused live Pataka to be classified as Sarpasirsha. The two mudras differ mainly by a slight cup and a backward angle of the hand, and the tilt augmentation produced that cue artificially. I first measured held-out Pataka→Sarpasirsha errors at 5% with tilt and 1% without, but that did not hold up across training seeds. Over three seeds each, the tilt models misread 1, 3 and 1 of 81 held-out Pataka images, and the roll-only models 1, 3 and 2 (`eval/diagnostics/pataka_seeds.py`). The held-out data therefore shows no difference. Tilt was removed because of what happened live, which the studio-style validation images do not capture. Pataka is still occasionally classified as Sarpasirsha live, so this issue is not fully resolved.
+An additional ±35° out-of-plane tilt was tested to simulate palm-facing views. It caused live Pataka to be classified as Sarpasirsha. The two mudras differ mainly by a slight cup and a backward angle of the hand, and the tilt augmentation produced that cue artificially. I first measured held-out Pataka→Sarpasirsha errors at 5% with tilt and 1% without, but that did not hold up across training seeds. Over three seeds each, the tilt models misread 3, 2 and 2 of 61 test-split Pataka images, and the roll-only models 1, 3 and 2 (`eval/diagnostics/rotation_test.py`, `eval/diagnostics/pataka_seeds.py`). The held-out data therefore shows no difference. Tilt was removed because of what happened live, which the studio-style validation images do not capture. Pataka is still occasionally classified as Sarpasirsha live, so this issue is not fully resolved.
 
 ### Prediction instability interrupting explanations
 
@@ -97,9 +97,9 @@ Per-frame predictions fluctuate as a hand moves between shapes. Averaging the so
 
 ### Two-hand input order and a MediaPipe version mismatch
 
-The two-hand model is trained with the hand MediaPipe labels "Left" in the first slot, but the browser passed hands in detection order, which disagreed with label order in 48% of two-hand validation images. Sorting by label in the browser at first made one image worse, not better. The browser's MediaPipe JS (0.10.3) labelled hands the opposite way from the Python package used for training (0.10.21) on the same image, even though both loaded the same model file. The browser now pins tasks-vision 0.10.21 to match training, sorts the two hands by label (`web/hand_order.js`), and a test fails if the two versions drift apart.
+The two-hand model is trained with the hand MediaPipe labels "Left" in the first slot, but the browser passed hands in detection order, which disagreed with label order in 49% of two-hand test images. Sorting by label in the browser at first made one image worse, not better. The browser's MediaPipe JS (0.10.3) labelled hands the opposite way from the Python package used for training (0.10.21) on the same image, even though both loaded the same model file. The browser now pins tasks-vision 0.10.21 to match training, sorts the two hands by label (`web/hand_order.js`), and a test fails if the two versions drift apart.
 
-The bug had little measurable effect, because training already flips and swaps the hands as augmentation. Offline, label ordering raises two-hand validation accuracy from 98.77% to 99.69% (6 of 651 predictions change). In headless Chrome with a fake camera showing 48 validation images, the fix made no measurable difference (35 vs. 34 of 37 correct; the one change is a Pushpaputa/Khatva case near 50% confidence). The version change left one-hand results unchanged in the same test (70 of 84 correct before and after). See `eval/diagnostics/two_hand_order.py`.
+The bug had little measurable effect, because training already flips and swaps the hands as augmentation. Offline, label ordering raises the INT8 two-hand model's test accuracy from 97.14% to 99.39% (11 of 489 predictions change). In headless Chrome with a fake camera showing 48 held-out images, the fix made no measurable difference (35 vs. 34 of 37 correct; the one change is a Pushpaputa/Khatva case near 50% confidence). The version change left one-hand results unchanged in the same test (70 of 84 correct before and after). See `eval/diagnostics/two_hand_order.py`.
 
 ### Model deprecation by the LLM provider
 
@@ -107,7 +107,7 @@ The interpreter was originally built against Groq's `llama-3.3-70b-versatile`, w
 
 ## Design decisions
 
-**Two classifiers, split by hand count.** One-hand and two-hand mudras are geometrically different problems. Attention over the 21 keypoints helps the one-hand model separate shapes that differ only in relative finger geometry, such as the Katakamukha variants. On two-hand mudras, the attention model and an MLP baseline originally performed equally. After retraining on the corrected landmarks, the attention model leads by about 1 point (99.69% vs. 98.77%). This result suggests that landmark noise, and not only the small sample size, caused the original tie.
+**Two classifiers, split by hand count.** One-hand and two-hand mudras are geometrically different problems. Attention over the 21 keypoints helps the one-hand model separate shapes that differ only in relative finger geometry, such as the Katakamukha variants. On two-hand mudras, the attention model and an MLP baseline originally performed equally. After retraining on the corrected landmarks, the attention model leads on the test split (99.59% vs. 97.75%; one-hand: 95.59% vs. 87.86%). This result suggests that landmark noise, and not only the small sample size, caused the original tie.
 
 **RAG instead of fine-tuning.** Viniyoga interpretation is selection from a curated set of meanings that grows over time, not a fixed label space. Retrieval makes every answer traceable to a specific knowledge base entry, and adding or correcting a meaning requires no retraining.
 
@@ -122,62 +122,62 @@ The interpreter was originally built against Groq's `llama-3.3-70b-versatile`, w
 The tables use the classifier's raw labels, which follow the dataset's spellings ("Pathaka", "Tripathaka"). The app maps these to standard Sanskrit transliteration ("Pataka", "Tripataka") for display and knowledge base lookups through [`web/models/mudra_display_names.json`](web/models/mudra_display_names.json).
 
 <details>
-<summary>Per-class F1 (asamyukta)</summary>
+<summary>Per-class F1 (asamyukta), test split</summary>
 
 | Class | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| Aralam | 0.960 | 0.950 | 0.955 | 101 |
-| Mayura | 0.959 | 0.959 | 0.959 | 97 |
-| Sikharam | 0.989 | 1.000 | 0.995 | 92 |
-| Ardhachandran | 0.989 | 1.000 | 0.995 | 91 |
-| Kapith | 0.920 | 0.900 | 0.910 | 90 |
-| Trishulam | 0.955 | 0.933 | 0.944 | 90 |
-| Chandrakala | 0.988 | 0.976 | 0.982 | 84 |
-| Tripathaka | 0.962 | 0.893 | 0.926 | 84 |
-| Hamsasyam | 0.975 | 0.940 | 0.957 | 83 |
-| Katrimukha | 0.890 | 0.880 | 0.885 | 83 |
-| Ardhapathaka | 0.941 | 0.988 | 0.964 | 81 |
-| Mushti | 0.975 | 0.963 | 0.969 | 81 |
-| Pathaka | 0.915 | 0.926 | 0.920 | 81 |
-| Shukatundam | 0.915 | 0.926 | 0.920 | 81 |
-| Suchi | 0.917 | 0.963 | 0.939 | 80 |
-| Chaturam | 0.974 | 0.962 | 0.968 | 79 |
-| Katakamukha_3 | 0.935 | 0.935 | 0.935 | 77 |
-| Padmakosha | 0.986 | 0.935 | 0.960 | 77 |
-| Tamarachudam | 0.920 | 0.908 | 0.914 | 76 |
-| Bramaram | 0.947 | 0.960 | 0.954 | 75 |
-| Katakamukha_1 | 0.957 | 0.880 | 0.917 | 75 |
-| Sarpasirsha | 0.971 | 0.932 | 0.951 | 73 |
-| Simhamukham | 0.893 | 0.931 | 0.912 | 72 |
-| Katakamukha_2 | 0.907 | 1.000 | 0.951 | 68 |
-| Kangulam | 0.921 | 0.921 | 0.921 | 63 |
-| Mukulam | 0.938 | 0.984 | 0.960 | 61 |
-| Mrigasirsha | 0.917 | 0.965 | 0.940 | 57 |
-| Alapadmam | 0.915 | 0.964 | 0.939 | 56 |
+| Aralam | 0.961 | 0.961 | 0.961 | 76 |
+| Mayura | 0.935 | 0.986 | 0.960 | 73 |
+| Sikharam | 0.986 | 1.000 | 0.993 | 69 |
+| Ardhachandran | 0.986 | 1.000 | 0.993 | 68 |
+| Trishulam | 0.984 | 0.926 | 0.955 | 68 |
+| Kapith | 0.901 | 0.955 | 0.928 | 67 |
+| Chandrakala | 1.000 | 0.984 | 0.992 | 63 |
+| Tripathaka | 0.937 | 0.937 | 0.937 | 63 |
+| Hamsasyam | 0.952 | 0.952 | 0.952 | 62 |
+| Katrimukha | 0.984 | 0.968 | 0.976 | 62 |
+| Ardhapathaka | 0.967 | 0.967 | 0.967 | 61 |
+| Mushti | 1.000 | 0.967 | 0.983 | 61 |
+| Pathaka | 0.922 | 0.967 | 0.944 | 61 |
+| Shukatundam | 0.918 | 0.918 | 0.918 | 61 |
+| Suchi | 0.952 | 0.983 | 0.967 | 60 |
+| Chaturam | 0.983 | 1.000 | 0.992 | 59 |
+| Padmakosha | 0.982 | 0.966 | 0.974 | 58 |
+| Katakamukha_3 | 0.963 | 0.912 | 0.937 | 57 |
+| Tamarachudam | 0.929 | 0.912 | 0.920 | 57 |
+| Bramaram | 0.929 | 0.929 | 0.929 | 56 |
+| Katakamukha_1 | 0.926 | 0.893 | 0.909 | 56 |
+| Sarpasirsha | 0.980 | 0.926 | 0.952 | 54 |
+| Simhamukham | 0.960 | 0.889 | 0.923 | 54 |
+| Katakamukha_2 | 0.944 | 1.000 | 0.971 | 51 |
+| Kangulam | 0.938 | 0.938 | 0.938 | 48 |
+| Mukulam | 0.957 | 0.978 | 0.968 | 46 |
+| Mrigasirsha | 0.956 | 1.000 | 0.977 | 43 |
+| Alapadmam | 0.929 | 0.929 | 0.929 | 42 |
 
 </details>
 
 <details>
-<summary>Per-class F1 (samyukta)</summary>
+<summary>Per-class F1 (samyukta), test split</summary>
 
 | Class | Precision | Recall | F1 | Support |
 |---|---|---|---|---|
-| Kapotham | 1.000 | 0.990 | 0.995 | 97 |
-| Shanka | 1.000 | 1.000 | 1.000 | 74 |
-| Anjali | 0.984 | 1.000 | 0.992 | 62 |
-| Kartariswastika | 1.000 | 1.000 | 1.000 | 59 |
-| Garuda | 1.000 | 1.000 | 1.000 | 44 |
-| Pasha | 1.000 | 1.000 | 1.000 | 44 |
-| Karkatta | 1.000 | 1.000 | 1.000 | 38 |
-| Katakavardhana | 1.000 | 1.000 | 1.000 | 37 |
-| Swastikam | 0.973 | 1.000 | 0.986 | 36 |
-| Kilaka | 1.000 | 1.000 | 1.000 | 35 |
-| Sakata | 1.000 | 1.000 | 1.000 | 33 |
-| Khatva | 1.000 | 1.000 | 1.000 | 30 |
-| Nagabandha | 1.000 | 0.955 | 0.977 | 22 |
-| Berunda | 1.000 | 1.000 | 1.000 | 21 |
-| Pushpaputa | 1.000 | 1.000 | 1.000 | 13 |
-| Samputa | 1.000 | 1.000 | 1.000 | 6 |
+| Kapotham | 1.000 | 1.000 | 1.000 | 72 |
+| Shanka | 1.000 | 1.000 | 1.000 | 55 |
+| Anjali | 1.000 | 1.000 | 1.000 | 47 |
+| Kartariswastika | 1.000 | 1.000 | 1.000 | 44 |
+| Garuda | 1.000 | 1.000 | 1.000 | 33 |
+| Pasha | 1.000 | 1.000 | 1.000 | 33 |
+| Karkatta | 1.000 | 1.000 | 1.000 | 29 |
+| Katakavardhana | 1.000 | 1.000 | 1.000 | 28 |
+| Kilaka | 1.000 | 1.000 | 1.000 | 27 |
+| Swastikam | 0.931 | 1.000 | 0.964 | 27 |
+| Sakata | 1.000 | 1.000 | 1.000 | 25 |
+| Khatva | 1.000 | 1.000 | 1.000 | 22 |
+| Berunda | 1.000 | 1.000 | 1.000 | 16 |
+| Nagabandha | 1.000 | 0.875 | 0.933 | 16 |
+| Pushpaputa | 1.000 | 1.000 | 1.000 | 10 |
+| Samputa | 1.000 | 1.000 | 1.000 | 5 |
 
 </details>
 
@@ -185,7 +185,7 @@ The tables use the classifier's raw labels, which follow the dataset's spellings
 |---|---|
 | ![asamyukta confusion matrix](eval/confusion_matrix_asamyukta.png) | ![samyukta confusion matrix](eval/confusion_matrix_samyukta.png) |
 
-Full numbers are in [`eval/classifier_metrics.json`](eval/classifier_metrics.json). Regenerate them with `python scripts/eval_all_classifiers.py`.
+The tables and confusion matrices are for the test split. Full numbers, including validation, are in [`eval/classifier_metrics.json`](eval/classifier_metrics.json). Regenerate them with `python scripts/eval_all_classifiers.py`.
 
 ### LLM faithfulness: RAG vs. no RAG
 

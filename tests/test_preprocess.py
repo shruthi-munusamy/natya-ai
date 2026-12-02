@@ -41,3 +41,16 @@ def test_two_hand_normalize_and_flip():
     np.testing.assert_allclose(
         horizontal_flip_two_hands(horizontal_flip_two_hands(normalized)), normalized
     )
+
+
+def test_split_indices_are_disjoint_stratified_and_repeatable():
+    from src.data.preprocess import split_indices
+
+    y = np.repeat(np.arange(4), [40, 60, 80, 100])
+    tr, va, te = split_indices(y, val_size=0.15, test_size=0.15, seed=42)
+    assert set(tr).isdisjoint(va) and set(tr).isdisjoint(te) and set(va).isdisjoint(te)
+    assert len(tr) + len(va) + len(te) == len(y)
+    for c, n in zip(range(4), [40, 60, 80, 100]):
+        assert abs((y[te] == c).sum() - 0.15 * n) <= 1
+    tr2, va2, te2 = split_indices(y, seed=42)
+    assert (te == te2).all() and (va == va2).all()

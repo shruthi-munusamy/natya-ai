@@ -3,12 +3,13 @@ landmarks on the same images.
 
 Rebuilt in Dec 2026; the original Oct scripts weren't saved. It reproduces
 the original setup: a classifier trained on legacy landmarks (the May
-configuration: flip augmentation only, 50 epochs) is scored on the same
-held-out images using each API's landmarks. Unlike the original 222-image
-check, every scored image is held out from training by construction.
+configuration: flip augmentation only, 50 epochs; best epoch on val) is
+scored on the same test-split images using each API's landmarks. Unlike the
+original 222-image check, no scored image was used for training or model
+selection.
 
 It also scores the shipped model (trained on Tasks landmarks) on the
-held-out images of the live-confusion classes, the counterpart of the
+test-split images of the live-confusion classes, the counterpart of the
 909-image re-check.
 
 Legacy landmarks for the single-hand images are cached in
@@ -69,33 +70,32 @@ def main():
     split = asamyukta_split()
     names = split["class_names"]
     x_tasks_all = split["x_by_index"]
-    tr = np.array([i for i in split["train_idx"] if found[i]])
-    va = np.array([i for i in split["val_idx"] if found[i]])
     y_of = split["label_by_index"]
-    y_tr = np.array([y_of[i] for i in tr])
-    y_va = np.array([y_of[i] for i in va])
+    tr, va, te = (np.array([i for i in split[f"{s}_idx"] if found[i]]) for s in ("train", "val", "test"))
+    y_tr, y_va, y_va_te = (np.array([y_of[i] for i in idx]) for idx in (tr, va, te))
 
     print(f"Training a legacy-landmark model on {len(tr)} images (flip only, 50 epochs)")
     legacy_val_acc, legacy_model = train_variant(
         x_legacy_all[tr], y_tr, x_legacy_all[va], y_va, len(names), epochs=50, rotate_prob=0.0)
 
+    y_va = y_va_te  # everything below is scored on the test split
     problem = np.isin(y_va, [names.index(c) for c in PROBLEM_CLASSES])
-    p_legacy = predict(legacy_model, x_legacy_all[va])
-    p_tasks = predict(legacy_model, x_tasks_all[va])
+    p_legacy = predict(legacy_model, x_legacy_all[te])
+    p_tasks = predict(legacy_model, x_tasks_all[te])
     legacy_ok, tasks_ok = p_legacy == y_va, p_tasks == y_va
 
     shipped = load_attention(REPO / "checkpoints/asamyukta_attention.pt", len(names))
-    va_all = split["val_idx"]
-    y_va_all = split["y_val"]
+    va_all = split["test_idx"]
+    y_va_all = split["y_test"]
     problem_all = np.isin(y_va_all, [names.index(c) for c in PROBLEM_CLASSES])
     p_shipped = predict(shipped, x_tasks_all[va_all[problem_all]])
 
     result = {
         "legacy_model": {
             "n_train": int(len(tr)),
-            "n_heldout_paired": int(len(va)),
+            "n_test_paired": int(len(te)),
             "best_val_acc_on_legacy": legacy_val_acc,
-            "all_heldout": {
+            "all_test": {
                 "acc_legacy_landmarks": accuracy(p_legacy, y_va),
                 "acc_tasks_landmarks": accuracy(p_tasks, y_va),
                 "legacy_right_tasks_wrong": int((legacy_ok & ~tasks_ok).sum()),
