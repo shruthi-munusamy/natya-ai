@@ -239,8 +239,11 @@ cp .env.example .env
 python scripts/extract_landmarks.py
 
 # 4. Train both classifiers (checkpoints saved to checkpoints/)
-python scripts/train_asamyukta.py
-python scripts/train_samyukta.py
+#    These exact commands reproduce the shipped models (seed 42; 80 and 60 epochs
+#    by default). Training is seeded end to end, so a rerun gives the same weights.
+#    Drop --arch attention to also train the MLP baselines.
+python scripts/train_asamyukta.py --arch attention --seed 42
+python scripts/train_samyukta.py --arch attention --seed 42
 
 # 5. Export to ONNX + quantize (writes web/models/*.onnx, classes.json)
 python -m src.deploy.export_onnx

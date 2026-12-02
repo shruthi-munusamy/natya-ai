@@ -1,4 +1,10 @@
-"""Train samyukta classifier — two-hand MLP baseline and attention model."""
+"""Train samyukta classifier — two-hand MLP baseline and attention model.
+
+Reproduce the shipped two-hand model (checkpoints/samyukta_attention.pt):
+    python scripts/train_samyukta.py --arch attention --seed 42
+
+Seeding works as in train_asamyukta.py, so a rerun gives the same weights.
+"""
 import argparse
 import sys
 from pathlib import Path
@@ -12,14 +18,23 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.data.preprocess import build_samyukta_dataset, horizontal_flip_two_hands
 from src.models.classifier import TwoHandMLPClassifier, TwoHandAttentionClassifier
 
+DEFAULT_EPOCHS = 60
 
-def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5):
+
+def seed_everything(seed: int):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+
+def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5, seed=42):
+    rng = np.random.default_rng(seed)
     x_train = torch.from_numpy(data["x_train"]).float()
     y_train = torch.from_numpy(data["y_train"]).long()
     x_val = torch.from_numpy(data["x_val"]).float().to(device)
     y_val = torch.from_numpy(data["y_val"]).long().to(device)
 
-    loader = DataLoader(TensorDataset(x_train, y_train), batch_size=batch_size, shuffle=True)
+    loader = DataLoader(TensorDataset(x_train, y_train), batch_size=batch_size, shuffle=True,
+                        generator=torch.Generator().manual_seed(seed))
     model = model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
     crit = nn.CrossEntropyLoss()
@@ -31,7 +46,7 @@ def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5):
         for xb, yb in loader:
             xb_np = xb.numpy()
             if flip_prob > 0:
-                flip = np.random.rand(len(xb_np)) < flip_prob
+                flip = rng.random(len(xb_np)) < flip_prob
                 if flip.any():
                     xb_np[flip] = horizontal_flip_two_hands(xb_np[flip])
             xb = torch.from_numpy(xb_np).to(device)
@@ -62,40 +77,39 @@ def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--epochs", type=int, default=60)
+    parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     parser.add_argument("--batch-size", type=int, default=64)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=42, help="training seed")
+    parser.add_argument("--split-seed", type=int, default=42, help="train/val split seed")
+    parser.add_argument("--arch", choices=["mlp", "attention", "both"], default="both")
+    parser.add_argument("--checkpoint-dir", default="checkpoints")
+    parser.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
     args = parser.parse_args()
+    print(f"Device: {args.device}")
 
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
-
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
-    print(f"Device: {device}")
-
-    data = build_samyukta_dataset(seed=args.seed)
+    data = build_samyukta_dataset(seed=args.split_seed)
     print(f"Classes: {data['n_classes']}, train: {data['n_train']}, val: {data['n_val']}\n")
 
-    Path("checkpoints").mkdir(exist_ok=True)
-
-    print("[1/2] Two-hand MLP baseline")
-    mlp = TwoHandMLPClassifier(n_classes=data["n_classes"])
-    mlp_acc, mlp_state = train_one_model(mlp, data, args.epochs, args.batch_size, 1e-3, device)
-    torch.save({"state_dict": mlp_state, "class_names": data["class_names"], "arch": "mlp"},
-               "checkpoints/samyukta_mlp.pt")
-    print(f"MLP best val acc: {mlp_acc:.4f}\n")
-
-    print("[2/2] Samyukta attention model")
-    attn = TwoHandAttentionClassifier(n_classes=data["n_classes"])
-    attn_acc, attn_state = train_one_model(attn, data, args.epochs, args.batch_size, 1e-3, device)
-    torch.save({"state_dict": attn_state, "class_names": data["class_names"], "arch": "attention"},
-               "checkpoints/samyukta_attention.pt")
-    print(f"Attention best val acc: {attn_acc:.4f}\n")
+    out = Path(args.checkpoint_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for arch, cls in [("mlp", TwoHandMLPClassifier), ("attention", TwoHandAttentionClassifier)]:
+        if args.arch not in (arch, "both"):
+            continue
+        print(f"Training {arch} (seed {args.seed}, {args.epochs} epochs)")
+        seed_everything(args.seed)
+        model = cls(n_classes=data["n_classes"])
+        acc, state = train_one_model(model, data, args.epochs, args.batch_size, 1e-3,
+                                     args.device, seed=args.seed)
+        torch.save({"state_dict": state, "class_names": data["class_names"], "arch": arch,
+                    "seed": args.seed, "epochs": args.epochs, "split_seed": args.split_seed},
+                   out / f"samyukta_{arch}.pt")
+        results[arch] = acc
+        print(f"{arch} best val acc: {acc:.4f}\n")
 
     print(f"=== {data['n_classes']}-class samyukta ===")
-    print(f"MLP baseline:   {mlp_acc:.4f}")
-    print(f"Attention:      {attn_acc:.4f}")
-    print(f"Delta:          {(attn_acc - mlp_acc) * 100:+.2f} pp")
+    for arch, acc in results.items():
+        print(f"{arch:<10} {acc:.4f}")
 
 
 if __name__ == "__main__":

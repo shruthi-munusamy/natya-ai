@@ -63,17 +63,14 @@ def train_variant(x_train, y_train, x_val, y_val, n_classes, epochs, rotate_prob
                   max_tilt_deg=0.0, seed=42):
     """Train an attention model with scripts/train_asamyukta.py's loop,
     varying only the augmentation. Returns (best val acc, model)."""
-    import functools
     import train_asamyukta as ta
-    from src.data import preprocess as pp
 
-    ta.random_rotate = functools.partial(pp.random_rotate, max_tilt_deg=max_tilt_deg)
-    torch.manual_seed(seed)
-    np.random.seed(seed)
+    ta.seed_everything(seed)
     data = {"x_train": x_train, "y_train": y_train, "x_val": x_val, "y_val": y_val}
     device = "mps" if torch.backends.mps.is_available() else "cpu"
     acc, state = ta.train_one_model(AttentionClassifier(n_classes=n_classes), data, epochs,
-                                    64, 1e-3, device, rotate_prob=rotate_prob)
+                                    64, 1e-3, device, rotate_prob=rotate_prob,
+                                    max_tilt_deg=max_tilt_deg, seed=seed)
     model = AttentionClassifier(n_classes=n_classes)
     model.load_state_dict(state)
     return acc, model.eval()
