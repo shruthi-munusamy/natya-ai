@@ -1,0 +1,50 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  pytest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      # Same Python as the local `natya` conda environment.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      # tests/test_hand_order_js.py runs `node --test` with a glob, which
+      # needs Node 21 or later.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # CPU-only torch keeps the install small; everything else, including
+      # groq and chromadb, comes from requirements-dev.txt.
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements-dev.txt
+
+      # The retrieval tests download chromadb's MiniLM embedding model on
+      # first use; cache it between runs.
+      - uses: actions/cache@v4
+        with:
+          path: data/kb/onnx_models
+          key: minilm-onnx-v1
+
+      # No secrets: the LLM tests use a fake Groq client, and the server
+      # test sets a dummy GROQ_API_KEY itself.
+      - name: Run tests
+        run: python -m pytest -rs
