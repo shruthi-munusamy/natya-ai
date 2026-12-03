@@ -31,7 +31,6 @@ transcripts and every per-sentence judgment so they can be spot-checked.
 """
 import asyncio
 import json
-import os
 import re
 import sys
 from pathlib import Path

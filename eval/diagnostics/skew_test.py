@@ -18,7 +18,6 @@ Run from the repo root:
     python eval/diagnostics/skew_test.py
 """
 import json
-from pathlib import Path
 
 import numpy as np
 from tqdm import tqdm
