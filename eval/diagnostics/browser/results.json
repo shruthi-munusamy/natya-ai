@@ -1,0 +1,1353 @@
+{
+ "images": "3 test-split images per class (eval/diagnostics/browser/make_images.py)",
+ "before": "committed web/ at c80bd63: hand detection in VIDEO mode",
+ "after": "hand detection in IMAGE mode",
+ "two_hand_before": {
+  "n": 48,
+  "hand_count_right": 39,
+  "correct": 38,
+  "labels": [
+   [
+    15642,
+    "Anjali",
+    "Sarpasirsha | asamyukta \u2022 56% confidence"
+   ],
+   [
+    15179,
+    "Anjali",
+    "Sarpasirsha | asamyukta \u2022 57% confidence"
+   ],
+   [
+    15520,
+    "Anjali",
+    "Alapadma | asamyukta \u2022 70% confidence"
+   ],
+   [
+    17605,
+    "Bherunda",
+    "Bherunda | samyukta \u2022 100% confidence"
+   ],
+   [
+    17897,
+    "Bherunda",
+    "Kapita | asamyukta \u2022 100% confidence"
+   ],
+   [
+    17570,
+    "Bherunda",
+    "Bherunda | samyukta \u2022 100% confidence"
+   ],
+   [
+    21398,
+    "Garuda",
+    "Garuda | samyukta \u2022 100% confidence"
+   ],
+   [
+    20790,
+    "Garuda",
+    "Garuda | samyukta \u2022 100% confidence"
+   ],
+   [
+    21142,
+    "Garuda",
+    "Garuda | samyukta \u2022 100% confidence"
+   ],
+   [
+    24918,
+    "Kapotha",
+    "Kapotha | samyukta \u2022 98% confidence"
+   ],
+   [
+    24776,
+    "Kapotha",
+    "Kapotha | samyukta \u2022 100% confidence"
+   ],
+   [
+    24567,
+    "Kapotha",
+    "Kapotha | samyukta \u2022 100% confidence"
+   ],
+   [
+    1724,
+    "Karkata",
+    "Karkata | samyukta \u2022 100% confidence"
+   ],
+   [
+    1900,
+    "Karkata",
+    "Karkata | samyukta \u2022 100% confidence"
+   ],
+   [
+    1822,
+    "Karkata",
+    "Karkata | samyukta \u2022 100% confidence"
+   ],
+   [
+    11561,
+    "Kartariswastika",
+    "Kartariswastika | samyukta \u2022 100% confidence"
+   ],
+   [
+    11711,
+    "Kartariswastika",
+    "Kartariswastika | samyukta \u2022 100% confidence"
+   ],
+   [
+    11459,
+    "Kartariswastika",
+    "Kartariswastika | samyukta \u2022 98% confidence"
+   ],
+   [
+    6585,
+    "Katakavardhana",
+    "Sarpasirsha | asamyukta \u2022 99% confidence"
+   ],
+   [
+    6086,
+    "Katakavardhana",
+    "Katakavardhana | samyukta \u2022 100% confidence"
+   ],
+   [
+    6135,
+    "Katakavardhana",
+    "Katakavardhana | samyukta \u2022 100% confidence"
+   ],
+   [
+    12700,
+    "Khatva",
+    "Khatva | samyukta \u2022 100% confidence"
+   ],
+   [
+    12835,
+    "Khatva",
+    "Khatva | samyukta \u2022 100% confidence"
+   ],
+   [
+    12712,
+    "Khatva",
+    "Khatva | samyukta \u2022 100% confidence"
+   ],
+   [
+    15701,
+    "Kilaka",
+    "Kilaka | samyukta \u2022 77% confidence"
+   ],
+   [
+    15905,
+    "Kilaka",
+    "Kilaka | samyukta \u2022 100% confidence"
+   ],
+   [
+    16091,
+    "Kilaka",
+    "Kilaka | samyukta \u2022 100% confidence"
+   ],
+   [
+    9552,
+    "Nagabandha",
+    "Nagabandha | samyukta \u2022 100% confidence"
+   ],
+   [
+    10045,
+    "Nagabandha",
+    "Nagabandha | samyukta \u2022 100% confidence"
+   ],
+   [
+    9647,
+    "Nagabandha",
+    "Nagabandha | samyukta \u2022 100% confidence"
+   ],
+   [
+    11115,
+    "Pasha",
+    "Pasha | samyukta \u2022 100% confidence"
+   ],
+   [
+    10696,
+    "Pasha",
+    "Pasha | samyukta \u2022 100% confidence"
+   ],
+   [
+    10842,
+    "Pasha",
+    "Pasha | samyukta \u2022 100% confidence"
+   ],
+   [
+    25359,
+    "Pushpaputa",
+    "Pushpaputa | samyukta \u2022 100% confidence"
+   ],
+   [
+    25596,
+    "Pushpaputa",
+    "Mushti | asamyukta \u2022 97% confidence"
+   ],
+   [
+    25189,
+    "Pushpaputa",
+    "Pushpaputa | samyukta \u2022 99% confidence"
+   ],
+   [
+    18354,
+    "Shakata",
+    "Shakata | samyukta \u2022 100% confidence"
+   ],
+   [
+    18042,
+    "Shakata",
+    "Shakata | samyukta \u2022 100% confidence"
+   ],
+   [
+    18294,
+    "Shakata",
+    "Shakata | samyukta \u2022 100% confidence"
+   ],
+   [
+    27112,
+    "Samputa",
+    "Mukula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    27225,
+    "Samputa",
+    "Samputa | samyukta \u2022 100% confidence"
+   ],
+   [
+    26922,
+    "Samputa",
+    "Sarpasirsha | asamyukta \u2022 94% confidence"
+   ],
+   [
+    17120,
+    "Shanka",
+    "Shanka | samyukta \u2022 100% confidence"
+   ],
+   [
+    16663,
+    "Shanka",
+    "Shanka | samyukta \u2022 100% confidence"
+   ],
+   [
+    17102,
+    "Shanka",
+    "Shanka | samyukta \u2022 100% confidence"
+   ],
+   [
+    21900,
+    "Swastika",
+    "Anjali | samyukta \u2022 84% confidence"
+   ],
+   [
+    21509,
+    "Swastika",
+    "Sarpasirsha | asamyukta \u2022 80% confidence"
+   ],
+   [
+    22000,
+    "Swastika",
+    "Swastika | samyukta \u2022 99% confidence"
+   ]
+  ]
+ },
+ "two_hand_after": {
+  "n": 48,
+  "hand_count_right": 45,
+  "correct": 45,
+  "labels": [
+   [
+    15642,
+    "Anjali",
+    "Anjali | samyukta \u2022 100% confidence"
+   ],
+   [
+    15179,
+    "Anjali",
+    "Anjali | samyukta \u2022 100% confidence"
+   ],
+   [
+    15520,
+    "Anjali",
+    "Anjali | samyukta \u2022 100% confidence"
+   ],
+   [
+    17605,
+    "Bherunda",
+    "Bherunda | samyukta \u2022 100% confidence"
+   ],
+   [
+    17897,
+    "Bherunda",
+    "Bherunda | samyukta \u2022 100% confidence"
+   ],
+   [
+    17570,
+    "Bherunda",
+    "Bherunda | samyukta \u2022 98% confidence"
+   ],
+   [
+    21398,
+    "Garuda",
+    "Garuda | samyukta \u2022 100% confidence"
+   ],
+   [
+    20790,
+    "Garuda",
+    "Garuda | samyukta \u2022 100% confidence"
+   ],
+   [
+    21142,
+    "Garuda",
+    "Garuda | samyukta \u2022 100% confidence"
+   ],
+   [
+    24918,
+    "Kapotha",
+    "Kapotha | samyukta \u2022 99% confidence"
+   ],
+   [
+    24776,
+    "Kapotha",
+    "Kapotha | samyukta \u2022 100% confidence"
+   ],
+   [
+    24567,
+    "Kapotha",
+    "Kapotha | samyukta \u2022 100% confidence"
+   ],
+   [
+    1724,
+    "Karkata",
+    "Karkata | samyukta \u2022 100% confidence"
+   ],
+   [
+    1900,
+    "Karkata",
+    "Karkata | samyukta \u2022 100% confidence"
+   ],
+   [
+    1822,
+    "Karkata",
+    "Karkata | samyukta \u2022 100% confidence"
+   ],
+   [
+    11561,
+    "Kartariswastika",
+    "Kartariswastika | samyukta \u2022 100% confidence"
+   ],
+   [
+    11711,
+    "Kartariswastika",
+    "Kartariswastika | samyukta \u2022 100% confidence"
+   ],
+   [
+    11459,
+    "Kartariswastika",
+    "Kartariswastika | samyukta \u2022 99% confidence"
+   ],
+   [
+    6585,
+    "Katakavardhana",
+    "Sarpasirsha | asamyukta \u2022 45% confidence"
+   ],
+   [
+    6086,
+    "Katakavardhana",
+    "Katakavardhana | samyukta \u2022 100% confidence"
+   ],
+   [
+    6135,
+    "Katakavardhana",
+    "Katakavardhana | samyukta \u2022 100% confidence"
+   ],
+   [
+    12700,
+    "Khatva",
+    "Khatva | samyukta \u2022 100% confidence"
+   ],
+   [
+    12835,
+    "Khatva",
+    "Khatva | samyukta \u2022 100% confidence"
+   ],
+   [
+    12712,
+    "Khatva",
+    "Khatva | samyukta \u2022 100% confidence"
+   ],
+   [
+    15701,
+    "Kilaka",
+    "Kilaka | samyukta \u2022 90% confidence"
+   ],
+   [
+    15905,
+    "Kilaka",
+    "Kilaka | samyukta \u2022 100% confidence"
+   ],
+   [
+    16091,
+    "Kilaka",
+    "Kilaka | samyukta \u2022 100% confidence"
+   ],
+   [
+    9552,
+    "Nagabandha",
+    "Nagabandha | samyukta \u2022 100% confidence"
+   ],
+   [
+    10045,
+    "Nagabandha",
+    "Nagabandha | samyukta \u2022 100% confidence"
+   ],
+   [
+    9647,
+    "Nagabandha",
+    "Nagabandha | samyukta \u2022 100% confidence"
+   ],
+   [
+    11115,
+    "Pasha",
+    "Pasha | samyukta \u2022 100% confidence"
+   ],
+   [
+    10696,
+    "Pasha",
+    "Pasha | samyukta \u2022 100% confidence"
+   ],
+   [
+    10842,
+    "Pasha",
+    "Pasha | samyukta \u2022 100% confidence"
+   ],
+   [
+    25359,
+    "Pushpaputa",
+    "Pushpaputa | samyukta \u2022 100% confidence"
+   ],
+   [
+    25596,
+    "Pushpaputa",
+    "Mushti | asamyukta \u2022 98% confidence"
+   ],
+   [
+    25189,
+    "Pushpaputa",
+    "Pushpaputa | samyukta \u2022 100% confidence"
+   ],
+   [
+    18354,
+    "Shakata",
+    "Shakata | samyukta \u2022 99% confidence"
+   ],
+   [
+    18042,
+    "Shakata",
+    "Shakata | samyukta \u2022 100% confidence"
+   ],
+   [
+    18294,
+    "Shakata",
+    "Shakata | samyukta \u2022 100% confidence"
+   ],
+   [
+    27112,
+    "Samputa",
+    "Samputa | samyukta \u2022 100% confidence"
+   ],
+   [
+    27225,
+    "Samputa",
+    "Samputa | samyukta \u2022 99% confidence"
+   ],
+   [
+    26922,
+    "Samputa",
+    "Samputa | samyukta \u2022 98% confidence"
+   ],
+   [
+    17120,
+    "Shanka",
+    "Shanka | samyukta \u2022 100% confidence"
+   ],
+   [
+    16663,
+    "Shanka",
+    "Shanka | samyukta \u2022 100% confidence"
+   ],
+   [
+    17102,
+    "Shanka",
+    "Shanka | samyukta \u2022 100% confidence"
+   ],
+   [
+    21900,
+    "Swastika",
+    "Swastika | samyukta \u2022 100% confidence"
+   ],
+   [
+    21509,
+    "Swastika",
+    "Sarpasirsha | asamyukta \u2022 81% confidence"
+   ],
+   [
+    22000,
+    "Swastika",
+    "Swastika | samyukta \u2022 98% confidence"
+   ]
+  ]
+ },
+ "one_hand_before": {
+  "n": 84,
+  "hand_count_right": 81,
+  "correct": 74,
+  "labels": [
+   [
+    28394,
+    "Alapadma",
+    "Alapadma | asamyukta \u2022 100% confidence"
+   ],
+   [
+    28083,
+    "Alapadma",
+    "\u2014 | Show one or two hands"
+   ],
+   [
+    27990,
+    "Alapadma",
+    "Alapadma | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19659,
+    "Arala",
+    "Arala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19616,
+    "Arala",
+    "Arala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19419,
+    "Arala",
+    "Arala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14839,
+    "Ardhachandra",
+    "Ardhachandra | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14772,
+    "Ardhachandra",
+    "Ardhachandra | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14897,
+    "Ardhachandra",
+    "Ardhachandra | asamyukta \u2022 100% confidence"
+   ],
+   [
+    24158,
+    "Ardhapataka",
+    "Ardhapataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    24325,
+    "Ardhapataka",
+    "Ardhapataka | asamyukta \u2022 97% confidence"
+   ],
+   [
+    23933,
+    "Ardhapataka",
+    "Mayura | asamyukta \u2022 97% confidence"
+   ],
+   [
+    26318,
+    "Bhramara",
+    "Bhramara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    26333,
+    "Bhramara",
+    "Bhramara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    26623,
+    "Bhramara",
+    "Pushpaputa | samyukta \u2022 87% confidence"
+   ],
+   [
+    5964,
+    "Chandrakala",
+    "Chandrakala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    5906,
+    "Chandrakala",
+    "Chandrakala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    6046,
+    "Chandrakala",
+    "Chandrakala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7659,
+    "Chatura",
+    "Chatura | asamyukta \u2022 97% confidence"
+   ],
+   [
+    7560,
+    "Chatura",
+    "Chatura | asamyukta \u2022 97% confidence"
+   ],
+   [
+    7632,
+    "Chatura",
+    "Chatura | asamyukta \u2022 61% confidence"
+   ],
+   [
+    13622,
+    "Hamsasya",
+    "Hamsasya | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13996,
+    "Hamsasya",
+    "Hamsasya | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13931,
+    "Hamsasya",
+    "Hamsasya | asamyukta \u2022 99% confidence"
+   ],
+   [
+    3564,
+    "Kangula",
+    "Kangula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3745,
+    "Kangula",
+    "Kangula | asamyukta \u2022 63% confidence"
+   ],
+   [
+    3395,
+    "Kangula",
+    "Kangula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    10295,
+    "Kapita",
+    "Kapita | asamyukta \u2022 100% confidence"
+   ],
+   [
+    10110,
+    "Kapita",
+    "Kapita | asamyukta \u2022 88% confidence"
+   ],
+   [
+    10266,
+    "Kapita",
+    "Kapita | asamyukta \u2022 96% confidence"
+   ],
+   [
+    2994,
+    "Katakamukha_1",
+    "Katakamukha_1 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3291,
+    "Katakamukha_1",
+    "Katakamukha_1 | asamyukta \u2022 98% confidence"
+   ],
+   [
+    3272,
+    "Katakamukha_1",
+    "Katakamukha_1 | asamyukta \u2022 94% confidence"
+   ],
+   [
+    18727,
+    "Katakamukha_2",
+    "Kapita | asamyukta \u2022 99% confidence"
+   ],
+   [
+    19010,
+    "Katakamukha_2",
+    "Mukula | asamyukta \u2022 52% confidence"
+   ],
+   [
+    19016,
+    "Katakamukha_2",
+    "Kapita | asamyukta \u2022 79% confidence"
+   ],
+   [
+    23737,
+    "Katakamukha_3",
+    "Kapita | asamyukta \u2022 51% confidence"
+   ],
+   [
+    23330,
+    "Katakamukha_3",
+    "Katakamukha_3 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    23320,
+    "Katakamukha_3",
+    "Katakamukha_3 | asamyukta \u2022 89% confidence"
+   ],
+   [
+    20049,
+    "Kartarimukha",
+    "Kartarimukha | asamyukta \u2022 90% confidence"
+   ],
+   [
+    19866,
+    "Kartarimukha",
+    "Kartarimukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    20047,
+    "Kartarimukha",
+    "Kartarimukha | asamyukta \u2022 98% confidence"
+   ],
+   [
+    9358,
+    "Mayura",
+    "Mayura | asamyukta \u2022 99% confidence"
+   ],
+   [
+    9120,
+    "Mayura",
+    "Mayura | asamyukta \u2022 83% confidence"
+   ],
+   [
+    9172,
+    "Mayura",
+    "Mayura | asamyukta \u2022 99% confidence"
+   ],
+   [
+    13343,
+    "Mrigasirsha",
+    "Mrigasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13493,
+    "Mrigasirsha",
+    "Mrigasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13260,
+    "Mrigasirsha",
+    "Mrigasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    4490,
+    "Mukula",
+    "Mukula | asamyukta \u2022 95% confidence"
+   ],
+   [
+    4940,
+    "Mukula",
+    "Mukula | asamyukta \u2022 93% confidence"
+   ],
+   [
+    4580,
+    "Mukula",
+    "Mukula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14398,
+    "Mushti",
+    "Mushti | asamyukta \u2022 90% confidence"
+   ],
+   [
+    14174,
+    "Mushti",
+    "Mushti | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14241,
+    "Mushti",
+    "Mushti | asamyukta \u2022 100% confidence"
+   ],
+   [
+    27581,
+    "Padmakosha",
+    "Padmakosha | asamyukta \u2022 99% confidence"
+   ],
+   [
+    27540,
+    "Padmakosha",
+    "Padmakosha | asamyukta \u2022 99% confidence"
+   ],
+   [
+    27893,
+    "Padmakosha",
+    "\u2014 | Show one or two hands"
+   ],
+   [
+    8661,
+    "Pataka",
+    "Pataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    8561,
+    "Pataka",
+    "Pataka | asamyukta \u2022 93% confidence"
+   ],
+   [
+    8783,
+    "Pataka",
+    "Pataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    2612,
+    "Sarpasirsha",
+    "Sarpasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    2284,
+    "Sarpasirsha",
+    "Sarpasirsha | asamyukta \u2022 87% confidence"
+   ],
+   [
+    2545,
+    "Sarpasirsha",
+    "Sarpasirsha | asamyukta \u2022 99% confidence"
+   ],
+   [
+    16289,
+    "Shukatunda",
+    "Shukatunda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    16265,
+    "Shukatunda",
+    "Shukatunda | asamyukta \u2022 86% confidence"
+   ],
+   [
+    16331,
+    "Shukatunda",
+    "Arala | asamyukta \u2022 59% confidence"
+   ],
+   [
+    376,
+    "Shikara",
+    "Shikara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    458,
+    "Shikara",
+    "Shikara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14,
+    "Shikara",
+    "Shikara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    22201,
+    "Simhamukha",
+    "Simhamukha | asamyukta \u2022 87% confidence"
+   ],
+   [
+    22480,
+    "Simhamukha",
+    "Simhamukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    22489,
+    "Simhamukha",
+    "Simhamukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7325,
+    "Suchi",
+    "Suchi | asamyukta \u2022 100% confidence"
+   ],
+   [
+    6860,
+    "Suchi",
+    "Suchi | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7083,
+    "Suchi",
+    "Suchi | asamyukta \u2022 100% confidence"
+   ],
+   [
+    738,
+    "Tamrachuda",
+    "Tamrachuda | asamyukta \u2022 99% confidence"
+   ],
+   [
+    694,
+    "Tamrachuda",
+    "Tamrachuda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    742,
+    "Tamrachuda",
+    "Tamrachuda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3902,
+    "Tripataka",
+    "Tripataka | asamyukta \u2022 97% confidence"
+   ],
+   [
+    3941,
+    "Tripataka",
+    "Tripataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    4094,
+    "Tripataka",
+    "Pataka | asamyukta \u2022 66% confidence"
+   ],
+   [
+    26202,
+    "Trishula",
+    "Trishula | asamyukta \u2022 99% confidence"
+   ],
+   [
+    26199,
+    "Trishula",
+    "Trishula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    26252,
+    "Trishula",
+    "Trishula | asamyukta \u2022 100% confidence"
+   ]
+  ]
+ },
+ "one_hand_after": {
+  "n": 84,
+  "hand_count_right": 83,
+  "correct": 80,
+  "labels": [
+   [
+    28394,
+    "Alapadma",
+    "Alapadma | asamyukta \u2022 100% confidence"
+   ],
+   [
+    28083,
+    "Alapadma",
+    "Alapadma | asamyukta \u2022 100% confidence"
+   ],
+   [
+    27990,
+    "Alapadma",
+    "Alapadma | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19659,
+    "Arala",
+    "Arala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19616,
+    "Arala",
+    "Arala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19419,
+    "Arala",
+    "Arala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14839,
+    "Ardhachandra",
+    "Ardhachandra | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14772,
+    "Ardhachandra",
+    "Ardhachandra | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14897,
+    "Ardhachandra",
+    "Ardhachandra | asamyukta \u2022 100% confidence"
+   ],
+   [
+    24158,
+    "Ardhapataka",
+    "Ardhapataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    24325,
+    "Ardhapataka",
+    "Ardhapataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    23933,
+    "Ardhapataka",
+    "Pataka | asamyukta \u2022 98% confidence"
+   ],
+   [
+    26318,
+    "Bhramara",
+    "Bhramara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    26333,
+    "Bhramara",
+    "Bhramara | asamyukta \u2022 99% confidence"
+   ],
+   [
+    26623,
+    "Bhramara",
+    "Bhramara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    5964,
+    "Chandrakala",
+    "Chandrakala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    5906,
+    "Chandrakala",
+    "Chandrakala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    6046,
+    "Chandrakala",
+    "Chandrakala | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7659,
+    "Chatura",
+    "Chatura | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7560,
+    "Chatura",
+    "Chatura | asamyukta \u2022 98% confidence"
+   ],
+   [
+    7632,
+    "Chatura",
+    "Chatura | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13622,
+    "Hamsasya",
+    "Hamsasya | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13996,
+    "Hamsasya",
+    "Hamsasya | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13931,
+    "Hamsasya",
+    "Hamsasya | asamyukta \u2022 93% confidence"
+   ],
+   [
+    3564,
+    "Kangula",
+    "Kangula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3745,
+    "Kangula",
+    "Suchi | asamyukta \u2022 99% confidence"
+   ],
+   [
+    3395,
+    "Kangula",
+    "Kangula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    10295,
+    "Kapita",
+    "Kapita | asamyukta \u2022 88% confidence"
+   ],
+   [
+    10110,
+    "Kapita",
+    "Kapita | asamyukta \u2022 47% confidence"
+   ],
+   [
+    10266,
+    "Kapita",
+    "Kapita | asamyukta \u2022 99% confidence"
+   ],
+   [
+    2994,
+    "Katakamukha_1",
+    "Katakamukha_1 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3291,
+    "Katakamukha_1",
+    "Katakamukha_1 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3272,
+    "Katakamukha_1",
+    "Katakamukha_1 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    18727,
+    "Katakamukha_2",
+    "Katakamukha_2 | asamyukta \u2022 68% confidence"
+   ],
+   [
+    19010,
+    "Katakamukha_2",
+    "Katakamukha_2 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19016,
+    "Katakamukha_2",
+    "Katakamukha_2 | asamyukta \u2022 92% confidence"
+   ],
+   [
+    23737,
+    "Katakamukha_3",
+    "Kapita | asamyukta \u2022 67% confidence"
+   ],
+   [
+    23330,
+    "Katakamukha_3",
+    "Katakamukha_3 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    23320,
+    "Katakamukha_3",
+    "Katakamukha_3 | asamyukta \u2022 100% confidence"
+   ],
+   [
+    20049,
+    "Kartarimukha",
+    "Kartarimukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    19866,
+    "Kartarimukha",
+    "Kartarimukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    20047,
+    "Kartarimukha",
+    "Kartarimukha | asamyukta \u2022 99% confidence"
+   ],
+   [
+    9358,
+    "Mayura",
+    "Mayura | asamyukta \u2022 98% confidence"
+   ],
+   [
+    9120,
+    "Mayura",
+    "Mayura | asamyukta \u2022 99% confidence"
+   ],
+   [
+    9172,
+    "Mayura",
+    "Mayura | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13343,
+    "Mrigasirsha",
+    "Mrigasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13493,
+    "Mrigasirsha",
+    "Mrigasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    13260,
+    "Mrigasirsha",
+    "Mrigasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    4490,
+    "Mukula",
+    "Mukula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    4940,
+    "Mukula",
+    "Mukula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    4580,
+    "Mukula",
+    "Mukula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14398,
+    "Mushti",
+    "Mushti | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14174,
+    "Mushti",
+    "Mushti | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14241,
+    "Mushti",
+    "Mushti | asamyukta \u2022 100% confidence"
+   ],
+   [
+    27581,
+    "Padmakosha",
+    "Padmakosha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    27540,
+    "Padmakosha",
+    "Padmakosha | asamyukta \u2022 38% confidence"
+   ],
+   [
+    27893,
+    "Padmakosha",
+    "\u2014 | Show one or two hands"
+   ],
+   [
+    8661,
+    "Pataka",
+    "Pataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    8561,
+    "Pataka",
+    "Pataka | asamyukta \u2022 97% confidence"
+   ],
+   [
+    8783,
+    "Pataka",
+    "Pataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    2612,
+    "Sarpasirsha",
+    "Sarpasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    2284,
+    "Sarpasirsha",
+    "Sarpasirsha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    2545,
+    "Sarpasirsha",
+    "Sarpasirsha | asamyukta \u2022 99% confidence"
+   ],
+   [
+    16289,
+    "Shukatunda",
+    "Shukatunda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    16265,
+    "Shukatunda",
+    "Shukatunda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    16331,
+    "Shukatunda",
+    "Shukatunda | asamyukta \u2022 99% confidence"
+   ],
+   [
+    376,
+    "Shikara",
+    "Shikara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    458,
+    "Shikara",
+    "Shikara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    14,
+    "Shikara",
+    "Shikara | asamyukta \u2022 100% confidence"
+   ],
+   [
+    22201,
+    "Simhamukha",
+    "Simhamukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    22480,
+    "Simhamukha",
+    "Simhamukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    22489,
+    "Simhamukha",
+    "Simhamukha | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7325,
+    "Suchi",
+    "Suchi | asamyukta \u2022 100% confidence"
+   ],
+   [
+    6860,
+    "Suchi",
+    "Suchi | asamyukta \u2022 100% confidence"
+   ],
+   [
+    7083,
+    "Suchi",
+    "Suchi | asamyukta \u2022 100% confidence"
+   ],
+   [
+    738,
+    "Tamrachuda",
+    "Tamrachuda | asamyukta \u2022 92% confidence"
+   ],
+   [
+    694,
+    "Tamrachuda",
+    "Tamrachuda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    742,
+    "Tamrachuda",
+    "Tamrachuda | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3902,
+    "Tripataka",
+    "Tripataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    3941,
+    "Tripataka",
+    "Tripataka | asamyukta \u2022 100% confidence"
+   ],
+   [
+    4094,
+    "Tripataka",
+    "Tripataka | asamyukta \u2022 98% confidence"
+   ],
+   [
+    26202,
+    "Trishula",
+    "Trishula | asamyukta \u2022 99% confidence"
+   ],
+   [
+    26199,
+    "Trishula",
+    "Trishula | asamyukta \u2022 100% confidence"
+   ],
+   [
+    26252,
+    "Trishula",
+    "Trishula | asamyukta \u2022 100% confidence"
+   ]
+  ]
+ }
+}

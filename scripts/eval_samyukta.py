@@ -15,6 +15,7 @@ from src.models.classifier import TwoHandMLPClassifier, TwoHandAttentionClassifi
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--split", choices=["val", "test"], default="test")
     parser.add_argument("--checkpoint", default="checkpoints/samyukta_attention.pt")
     args = parser.parse_args()
 
@@ -29,15 +30,16 @@ def main():
     model.eval()
 
     data = build_samyukta_dataset()
-    x_val = torch.from_numpy(data["x_val"]).float()
-    y_val = data["y_val"]
+    x_eval = torch.from_numpy(data[f"x_{args.split}"]).float()
+    y_eval = data[f"y_{args.split}"]
 
     with torch.no_grad():
-        preds = model(x_val).argmax(dim=-1).numpy()
+        preds = model(x_eval).argmax(dim=-1).numpy()
 
-    print(classification_report(y_val, preds, target_names=class_names, digits=3))
+    print(f"{args.split} split, {len(y_eval)} samples")
+    print(classification_report(y_eval, preds, target_names=class_names, digits=3))
 
-    cm = confusion_matrix(y_val, preds)
+    cm = confusion_matrix(y_eval, preds)
     fig, ax = plt.subplots(figsize=(12, 10))
     sns.heatmap(cm, xticklabels=class_names, yticklabels=class_names,
                 cmap="Blues", ax=ax, cbar=False)

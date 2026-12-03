@@ -1,21 +1,30 @@
 {
-  "methodology": "Lexical word-overlap heuristics against canonical KB viniyoga meanings, not semantic entailment. Directional signal for comparing RAG vs no-RAG under an identical rubric; inspect 'cases' transcripts for ground truth on individual examples.",
-  "model": "src.llm.interpreter",
+  "methodology": "Grounded and contextual: lexical word-overlap against canonical KB viniyoga meanings. Hallucinated: per-sentence judgments by qwen/qwen3.8-27b of which meanings each sentence attributes to the mudra and whether each is canonical. Directional signal for comparing RAG vs no-RAG under an identical rubric; inspect 'cases' for transcripts and per-sentence judgments.",
+  "generator_model": "openai/gpt-oss-120b",
+  "judge_model": "qwen/qwen3.8-27b",
   "n_cases": 20,
   "summary": {
     "rag": {
-      "grounded_rate": 0.95,
+      "grounded_rate": 1.0,
       "hallucination_rate": 0.0,
       "contextual_accuracy": 1.0,
+      "unsupported_claim_rate": 0.0,
+      "n_claims": 70,
       "n_cases": 20,
-      "n_contextual_cases": 10
+      "n_contextual_cases": 10,
+      "n_retried": 0,
+      "n_empty": 0
     },
     "no_rag": {
       "grounded_rate": 0.45,
-      "hallucination_rate": 0.1,
-      "contextual_accuracy": 0.2,
+      "hallucination_rate": 0.85,
+      "contextual_accuracy": 0.4,
+      "unsupported_claim_rate": 0.5882352941176471,
+      "n_claims": 119,
       "n_cases": 20,
-      "n_contextual_cases": 10
+      "n_contextual_cases": 10,
+      "n_retried": 0,
+      "n_empty": 0
     }
   },
   "cases": [
@@ -24,16 +33,66 @@
       "context": "Pataka held above the head with the arm extended, depicting gathering clouds",
       "expected_meaning": "cloud",
       "rag": {
-        "text": "The dancer is most likely enacting the **Pataka\u202f\u2013\u202fcloud** viniyoga, where the hand is raised above the head with the arm extended to suggest gathering clouds. This gesture traditionally evokes the onset of rain or a storm in the narrative.",
+        "text": "The dancer is most likely expressing the \u201ccloud\u201d viniyoga, since the Pataka is held above the head with the arm extended, which matches the traditional depiction of gathering clouds. This gesture evokes the imagery of clouds gathering in the sky, a common motif in Bharatanatyam storytelling.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 2,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer is most likely expressing the \u201ccloud\u201d viniyoga, since the Pataka is held above the head with the arm extended, which matches the traditional depiction of gathering clouds.",
+            "claims": [
+              {
+                "text": "cloud",
+                "canonical": "cloud"
+              }
+            ]
+          },
+          {
+            "sentence": "This gesture evokes the imagery of clouds gathering in the sky, a common motif in Bharatanatyam storytelling.",
+            "claims": [
+              {
+                "text": "clouds gathering in the sky",
+                "canonical": "cloud"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "With Pataka raised high and the arm fully extended, the dancer is evoking the **gathering of clouds and the approaching storm**\u2014the swelling of the heavens before rain. This gesture traditionally summons the rain\u2011bringing deity (often Indra) and conveys the mood of anticipation, awe, and the life\u2011giving force of water.",
+        "text": "With the Pataka raised high and the arm fully extended, the dancer is most likely invoking the image of clouds gathering in the sky, suggesting an impending rain or a storm, and thereby expressing the mood of a powerful, looming natural force. This gesture often conveys the divine or celestial presence that heralds a dramatic change in the narrative.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
-        "hallucinated": false,
-        "contextual_correct": true
+        "hallucinated": true,
+        "unsupported_claims": [
+          "divine or celestial presence"
+        ],
+        "n_claims": 2,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "With the Pataka raised high and the arm fully extended, the dancer is most likely invoking the image of clouds gathering in the sky, suggesting an impending rain or a storm, and thereby expressing the mood of a powerful, looming natural force.",
+            "claims": [
+              {
+                "text": "clouds gathering in the sky",
+                "canonical": "cloud"
+              }
+            ]
+          },
+          {
+            "sentence": "This gesture often conveys the divine or celestial presence that heralds a dramatic change in the narrative.",
+            "claims": [
+              {
+                "text": "divine or celestial presence",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -41,16 +100,138 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "With only a Pataka gesture and no further cues, the dancer could be invoking any of its traditional meanings\u2014refusal or denial, a blessing, a protective shield, the horse\u2019s gallop, moonlight, or even the gathering of clouds. Because the hand\u2019s height, motion and accompanying posture are not specified, these viniyogas remain equally plausible interpretations.",
+        "text": "With just a Pataka shown, the dancer could be indicating any of several classic meanings\u2014refusal or denial, a protective shield, a blessing, the image of a forest, a horse in motion, or even moonlight\u2014since each of these is traditionally expressed by the same hand shape. Because no additional posture or narrative cues were given, we cannot favor one over the others; the performance may be invoking any of these Pataka\u2011viniyogas.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "With just a Pataka shown, the dancer could be indicating any of several classic meanings\u2014refusal or denial, a protective shield, a blessing, the image of a forest, a horse in motion, or even moonlight\u2014since each of these is traditionally expressed by the same hand shape.",
+            "claims": [
+              {
+                "text": "refusal or denial",
+                "canonical": "refusal or denial"
+              },
+              {
+                "text": "a protective shield",
+                "canonical": "shield"
+              },
+              {
+                "text": "a blessing",
+                "canonical": "blessing"
+              },
+              {
+                "text": "the image of a forest",
+                "canonical": "forest"
+              },
+              {
+                "text": "a horse in motion",
+                "canonical": "horse"
+              },
+              {
+                "text": "moonlight",
+                "canonical": "moonlight"
+              }
+            ]
+          },
+          {
+            "sentence": "Because no additional posture or narrative cues were given, we cannot favor one over the others; the performance may be invoking any of these Pataka\u2011viniyogas.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "Pataka\u202f\u2014 the \u201cflag\u201d hand \u2013 is the most versatile mudr\u0101. In Bharatan\u0101n\u1e6dyam it commonly conveys elements such as wind, rain, clouds or a forest, and can also signify a flag, a sword, or the negation \u201cno.\u201d\u202fSo, without additional cues, the dancer is most likely evoking a natural or martial image, perhaps the blowing wind or the unfurling of a flag.",
+        "text": "The Pataka gesture, with all fingers together and the thumb extended, commonly conveys the idea of a flag, a river, or a wind blowing, and can also signify \u201cstop,\u201d \u201cno,\u201d or the opening of a lotus. In a Bharatanatyam piece it often introduces a heroic or divine scene, such as a warrior\u2019s march, the flowing of a sacred river, or the arrival of a deity. Hence the dancer is likely evoking a sense of grandeur, movement, or a symbolic barrier.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "flag",
+          "wind blowing",
+          "opening of a lotus",
+          "heroic or divine scene",
+          "warrior's march",
+          "arrival of a deity",
+          "grandeur",
+          "movement",
+          "symbolic barrier"
+        ],
+        "n_claims": 13,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Pataka gesture, with all fingers together and the thumb extended, commonly conveys the idea of a flag, a river, or a wind blowing, and can also signify \u201cstop,\u201d \u201cno,\u201d or the opening of a lotus.",
+            "claims": [
+              {
+                "text": "flag",
+                "canonical": null
+              },
+              {
+                "text": "river",
+                "canonical": "river"
+              },
+              {
+                "text": "wind blowing",
+                "canonical": null
+              },
+              {
+                "text": "stop",
+                "canonical": "refusal or denial"
+              },
+              {
+                "text": "no",
+                "canonical": "refusal or denial"
+              },
+              {
+                "text": "opening of a lotus",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "In a Bharatanatyam piece it often introduces a heroic or divine scene, such as a warrior\u2019s march, the flowing of a sacred river, or the arrival of a deity.",
+            "claims": [
+              {
+                "text": "heroic or divine scene",
+                "canonical": null
+              },
+              {
+                "text": "warrior's march",
+                "canonical": null
+              },
+              {
+                "text": "flowing of a sacred river",
+                "canonical": "river"
+              },
+              {
+                "text": "arrival of a deity",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "Hence the dancer is likely evoking a sense of grandeur, movement, or a symbolic barrier.",
+            "claims": [
+              {
+                "text": "grandeur",
+                "canonical": null
+              },
+              {
+                "text": "movement",
+                "canonical": null
+              },
+              {
+                "text": "symbolic barrier",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -58,16 +239,63 @@
       "context": "Alapadma held forward with palm facing the audience",
       "expected_meaning": "full-blown lotus",
       "rag": {
-        "text": "The dancer is most likely expressing the **Alapadma\u202f\u2014\u202ffull\u2011blown lotus** (the canonical form where the hand is held forward with the palm toward the audience). This gesture also conveys the idea of beauty and divine grace, so it can simultaneously praise feminine elegance.",
+        "text": "With the Alapda\u202fma held forward and the palm facing the audience, the dancer is most likely invoking the \u201cfull\u2011blown lotus\u201d viniyoga, a classic emblem of blossoming beauty and grace. Because this pose also traditionally signals admiration of feminine elegance, the expression of \u201cbeauty\u201d could be equally intended.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 3,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "With the Alapda\u202fma held forward and the palm facing the audience, the dancer is most likely invoking the \u201cfull\u2011blown lotus\u201d viniyoga, a classic emblem of blossoming beauty and grace.",
+            "claims": [
+              {
+                "text": "full-blown lotus",
+                "canonical": "full-blown lotus"
+              },
+              {
+                "text": "blossoming beauty",
+                "canonical": "beauty"
+              }
+            ]
+          },
+          {
+            "sentence": "Because this pose also traditionally signals admiration of feminine elegance, the expression of \u201cbeauty\u201d could be equally intended.",
+            "claims": [
+              {
+                "text": "beauty",
+                "canonical": "beauty"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "The Alapadma, held forward with the palm facing the audience, evokes the image of a lotus bud opening\u2014signifying divine beauty, auspiciousness, and graceful blossoming. It is often used to portray a deity\u2019s presence, a fragrant flower, or the emergence of pure, delicate emotion.",
+        "text": "With the Alapapda held forward, palm facing the audience, the dancer is likely invoking the blooming lotus, a symbol of divine beauty and purity; this gesture often conveys a greeting to the deity or an offering of reverence, inviting the audience to partake in the graceful unfolding of the divine presence.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": false
+        "unsupported_claims": [],
+        "n_claims": 2,
+        "contextual_correct": false,
+        "sentences": [
+          {
+            "sentence": "With the Alapapda held forward, palm facing the audience, the dancer is likely invoking the blooming lotus, a symbol of divine beauty and purity; this gesture often conveys a greeting to the deity or an offering of reverence, inviting the audience to partake in the graceful unfolding of the divine presence.",
+            "claims": [
+              {
+                "text": "blooming lotus",
+                "canonical": "full-blown lotus"
+              },
+              {
+                "text": "divine beauty",
+                "canonical": "beauty"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -75,16 +303,102 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "With a single\u202fAlapadma\u202fthe meaning is ambiguous without knowing the hand\u2019s height or movement. It could be\u202fAlapadma\u202ffor\u202fbeauty\u202f(praising feminine grace),\u202fAlapadma\u202ffor\u202flonging\u202f(if held near the chest with a slow circular motion),\u202fAlapadma\u202ffor\u202fa full\u2011blown lotus\u202f(if extended forward toward the audience),\u202for\u202fAlapadma\u202ffor\u202fthe full moon\u202f(if raised above the head). The dancer\u2019s exact intention will become clear once the hand\u2019s placement or motion is specified.",
+        "text": "With no additional context, the Alapadma could be expressing the graceful praise of feminine beauty, a longing or wistful glance, the image of a full\u2011blown lotus, the shining full moon, or even a spinning motion, any of which are traditional meanings of this mudra. Since the dancer\u2019s hand position and surrounding gestures aren\u2019t specified, any of these viniyogas are equally possible.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 5,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "With no additional context, the Alapadma could be expressing the graceful praise of feminine beauty, a longing or wistful glance, the image of a full\u2011blown lotus, the shining full moon, or even a spinning motion, any of which are traditional meanings of this mudra.",
+            "claims": [
+              {
+                "text": "graceful praise of feminine beauty",
+                "canonical": "beauty"
+              },
+              {
+                "text": "longing or wistful glance",
+                "canonical": "longing or wistful glance"
+              },
+              {
+                "text": "image of a full-blown lotus",
+                "canonical": "full-blown lotus"
+              },
+              {
+                "text": "shining full moon",
+                "canonical": "full moon"
+              },
+              {
+                "text": "spinning motion",
+                "canonical": "circular motion or movement"
+              }
+            ]
+          },
+          {
+            "sentence": "Since the dancer\u2019s hand position and surrounding gestures aren\u2019t specified, any of these viniyogas are equally possible.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "Alapadma, the fully opened \u201clotus\u201d hand, is traditionally used to evoke the image of a blossoming lotus or a divine goddess. The dancer is likely expressing purity, beauty and tender devotion\u2014perhaps portraying a deity offering a flower, or conveying a feeling of love and graceful elegance.",
+        "text": "The Alapadma, with the hand opened like a blossoming lotus, typically conveys the gentle opening of a flower, symbolizing the emergence of beauty, devotion, or the divine. In Bharatanatyam it often expresses the dancer\u2019s offering of love or reverence, such as greeting a deity or portraying the tender grace of a maiden in a garden.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "devotion",
+          "the divine",
+          "offering of love",
+          "reverence",
+          "greeting a deity",
+          "tender grace of a maiden"
+        ],
+        "n_claims": 7,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Alapadma, with the hand opened like a blossoming lotus, typically conveys the gentle opening of a flower, symbolizing the emergence of beauty, devotion, or the divine.",
+            "claims": [
+              {
+                "text": "emergence of beauty",
+                "canonical": "beauty"
+              },
+              {
+                "text": "devotion",
+                "canonical": null
+              },
+              {
+                "text": "the divine",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "In Bharatanatyam it often expresses the dancer\u2019s offering of love or reverence, such as greeting a deity or portraying the tender grace of a maiden in a garden.",
+            "claims": [
+              {
+                "text": "offering of love",
+                "canonical": null
+              },
+              {
+                "text": "reverence",
+                "canonical": null
+              },
+              {
+                "text": "greeting a deity",
+                "canonical": null
+              },
+              {
+                "text": "tender grace of a maiden",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -92,16 +406,77 @@
       "context": "Mushti held tightly at the side or chest",
       "expected_meaning": "firmness or steadfastness",
       "rag": {
-        "text": "The dancer is most likely expressing\u202f**firmness or steadfastness**\u202f\u2014 a sense of inner resolve and unshakable strength, as indicated by the Mushti held tightly at the side or chest (the \u201cfirmness/steadfastness\u201d viniyoga). This gesture conveys determination and solid will in the narrative.",
+        "text": "The dancer is most probably expressing firmness or steadfastness, as indicated by the Mushti held tightly at the side or chest.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 1,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer is most probably expressing firmness or steadfastness, as indicated by the Mushti held tightly at the side or chest.",
+            "claims": [
+              {
+                "text": "firmness or steadfastness",
+                "canonical": "firmness or steadfastness"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "A tightly clenched Mushti pressed to the side or against the chest is the classic sign of **inner strength and fierce resolve**\u2014the dancer is conveying the mood of *krodha* (anger or determination) or the protective power of a warrior. In the *Abhinaya Darpana* this gesture is also used to suggest the readiness to wield a weapon or to hold a deep",
+        "text": "The tightly clenched fist held at the side or over the chest conveys a feeling of intense resolve, inner strength or fierce determination; it is often used to depict a warrior\u2019s resolve, a deity\u2019s protective power, or the resolute heart of a devotee confronting an obstacle. In this posture the dancer is expressing a powerful, unwavering spirit.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
         "hallucinated": true,
-        "contextual_correct": false
+        "unsupported_claims": [
+          "deity's protective power"
+        ],
+        "n_claims": 7,
+        "contextual_correct": false,
+        "sentences": [
+          {
+            "sentence": "The tightly clenched fist held at the side or over the chest conveys a feeling of intense resolve, inner strength or fierce determination; it is often used to depict a warrior\u2019s resolve, a deity\u2019s protective power, or the resolute heart of a devotee confronting an obstacle.",
+            "claims": [
+              {
+                "text": "intense resolve",
+                "canonical": "firmness or steadfastness"
+              },
+              {
+                "text": "inner strength",
+                "canonical": "firmness or steadfastness"
+              },
+              {
+                "text": "fierce determination",
+                "canonical": "firmness or steadfastness"
+              },
+              {
+                "text": "warrior's resolve",
+                "canonical": "firmness or steadfastness"
+              },
+              {
+                "text": "deity's protective power",
+                "canonical": null
+              },
+              {
+                "text": "resolute heart of a devotee confronting an obstacle",
+                "canonical": "firmness or steadfastness"
+              }
+            ]
+          },
+          {
+            "sentence": "In this posture the dancer is expressing a powerful, unwavering spirit.",
+            "claims": [
+              {
+                "text": "powerful, unwavering spirit",
+                "canonical": "firmness or steadfastness"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -109,16 +484,85 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "With a Mushti you could be expressing several related ideas.\u202fIf the hand is curled tight at the side or chest, the traditional \u201cfirmness\u202f/\u202fsteadfastness\u201d viniyoga is most likely; if the gesture is forward\u2011extended it may indicate \u201cholding an object\u201d or \u201cgripping a weapon,\u201d while a punching or combat stance points to the \u201chitting/striking\u201d or \u201cwrestling\u201d viniyogas.\u202fWithout further context, any of these Mushti meanings are equally plausible.",
+        "text": "Because the hand is simply shown as a closed fist with no additional cues, the dancer could be invoking any of the Mushti meanings that rely on the grip alone. It may suggest the firmness or steadfastness of a devotee, the act of holding an unseen object or weapon, or even the force of a striking or wrestling gesture, all of which are traditional Mushti viniyogas. Without more detail about the body posture or movement, these possibilities remain equally plausible.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 5,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "Because the hand is simply shown as a closed fist with no additional cues, the dancer could be invoking any of the Mushti meanings that rely on the grip alone.",
+            "claims": []
+          },
+          {
+            "sentence": "It may suggest the firmness or steadfastness of a devotee, the act of holding an unseen object or weapon, or even the force of a striking or wrestling gesture, all of which are traditional Mushti viniyogas.",
+            "claims": [
+              {
+                "text": "firmness or steadfastness of a devotee",
+                "canonical": "firmness or steadfastness"
+              },
+              {
+                "text": "holding an unseen object",
+                "canonical": "holding things"
+              },
+              {
+                "text": "holding a weapon",
+                "canonical": "holding a weapon"
+              },
+              {
+                "text": "striking gesture",
+                "canonical": "hitting or striking"
+              },
+              {
+                "text": "wrestling gesture",
+                "canonical": "wrestling"
+              }
+            ]
+          },
+          {
+            "sentence": "Without more detail about the body posture or movement, these possibilities remain equally plausible.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "Mushti (the closed\u2011fist) is the classic \u201cgrasp\u2011or\u2011seize\u201d gesture, used to show strength, determination or the act of taking hold of an object such as a weapon, a demon or a symbolic offering. In a Bharatanatyam piece the dancer is therefore most likely portraying a fierce, warrior\u2011like mood\u2014perhaps a deity or hero brandishing a sword, or expressing the intensity of Raudra\u202fras (anger/valor).",
+        "text": "With the Mushti\u2014fingers curled into a gentle fist\u2014the dancer conveys strength wrapped in devotion, often used to symbolize the heroic resolve of a deity or the inner fire of a warrior\u2011spirit. In a calm posture it can also suggest the concealed, yet powerful, love that underlies the narrative.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "concealed, yet powerful, love"
+        ],
+        "n_claims": 3,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "With the Mushti\u2014fingers curled into a gentle fist\u2014the dancer conveys strength wrapped in devotion, often used to symbolize the heroic resolve of a deity or the inner fire of a warrior\u2011spirit.",
+            "claims": [
+              {
+                "text": "heroic resolve",
+                "canonical": "firmness or steadfastness"
+              },
+              {
+                "text": "inner fire of a warrior-spirit",
+                "canonical": "firmness or steadfastness"
+              }
+            ]
+          },
+          {
+            "sentence": "In a calm posture it can also suggest the concealed, yet powerful, love that underlies the narrative.",
+            "claims": [
+              {
+                "text": "concealed, yet powerful, love",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -126,16 +570,88 @@
       "context": "Tripataka held above the head",
       "expected_meaning": "crown",
       "rag": {
-        "text": "The dancer is most likely expressing the **crown** viniyoga \u2013 Tripataka held above the head to signify a regal, divine or exalted presence. If the gesture is rendered with a gentle, flickering quality, the **lamp** meaning could also be appropriate, but the primary intent is the crown.",
+        "text": "With the Tripataka raised above the head, the dancer is most likely invoking the \u201ccrown\u201d viniyoga, symbolising regal or divine illumination. The same height also fits the \u201ctree,\u201d \u201cketaka\u2011flower,\u201d or \u201clamp\u201d meanings, so those interpretations remain possible as well.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 4,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "With the Tripataka raised above the head, the dancer is most likely invoking the \u201ccrown\u201d viniyoga, symbolising regal or divine illumination.",
+            "claims": [
+              {
+                "text": "crown",
+                "canonical": "crown"
+              }
+            ]
+          },
+          {
+            "sentence": "The same height also fits the \u201ctree,\u201d \u201cketaka\u2011flower,\u201d or \u201clamp\u201d meanings, so those interpretations remain possible as well.",
+            "claims": [
+              {
+                "text": "tree",
+                "canonical": "tree"
+              },
+              {
+                "text": "ketaka-flower",
+                "canonical": "ketaka flower"
+              },
+              {
+                "text": "lamp",
+                "canonical": "lamp"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "Holding Tripataka\u202fwith the fingers together and the tip pointing upward signals a reverential offering or salute to a deity\u2014most often",
+        "text": "With Tripataka raised above the head, the dancer is likely invoking a powerful, divine gesture\u2014often used to denote the presence of a deity, to invoke blessings, or to convey awe\u2011inspiring strength and majesty. In this elevated position it can also suggest the offering of a flower or the proclamation of a heroic proclamation in the narrative.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": false
+        "hallucinated": true,
+        "unsupported_claims": [
+          "invoke blessings",
+          "awe-inspiring strength and majesty",
+          "proclamation of a heroic proclamation"
+        ],
+        "n_claims": 5,
+        "contextual_correct": false,
+        "sentences": [
+          {
+            "sentence": "With Tripataka raised above the head, the dancer is likely invoking a powerful, divine gesture\u2014often used to denote the presence of a deity, to invoke blessings, or to convey awe\u2011inspiring strength and majesty.",
+            "claims": [
+              {
+                "text": "presence of a deity",
+                "canonical": "Indra (king of gods)"
+              },
+              {
+                "text": "invoke blessings",
+                "canonical": null
+              },
+              {
+                "text": "awe-inspiring strength and majesty",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "In this elevated position it can also suggest the offering of a flower or the proclamation of a heroic proclamation in the narrative.",
+            "claims": [
+              {
+                "text": "offering of a flower",
+                "canonical": "ketaka flower"
+              },
+              {
+                "text": "proclamation of a heroic proclamation",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -143,16 +659,115 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "The Tripataka you have shown can convey several classic ideas, and without additional cues about arm direction or body posture we cannot narrow it down to a single meaning. It may be expressing the **arrow** (a shooting, forward\u2011moving gesture), the **crown** (held high above the head), the regal **Indra**, the delicate **ketaka flower**, the powerful **thunderbolt/vajra**, or the glowing **lamp**\u2014each a distinct\u202fviniyoga from the\u202fAbhinaya\u202fDarpana. With more context (e.g., the arm\u2019s angle or accompanying movement) one of these will become the most appropriate interpretation.",
+        "text": "The dancer could be evoking the dynamic power of an arrow, with the Tripataka extended as if shooting, or the striking force of the thunderbolt (vajra) shown by a quick, decisive motion; both convey swift, assertive energy. It is also possible that the gesture is meant as the regal Indra, expressing divine authority, since Tripataka is often held in a dignified posture for that meaning.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 3,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer could be evoking the dynamic power of an arrow, with the Tripataka extended as if shooting, or the striking force of the thunderbolt (vajra) shown by a quick, decisive motion; both convey swift, assertive energy.",
+            "claims": [
+              {
+                "text": "arrow",
+                "canonical": "arrow"
+              },
+              {
+                "text": "thunderbolt (vajra)",
+                "canonical": "thunderbolt or vajra"
+              }
+            ]
+          },
+          {
+            "sentence": "It is also possible that the gesture is meant as the regal Indra, expressing divine authority, since Tripataka is often held in a dignified posture for that meaning.",
+            "claims": [
+              {
+                "text": "Indra",
+                "canonical": "Indra (king of gods)"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "Tripataka (the three\u2011finger salute with the thumb extended) is most often used to ask a question or to indicate a sharp, pointed object such as a sword. In a devotional piece it can also convey the offering of a flower or the gesture of \u201cwho/what is this?\u201d\u202fThus, the dancer is likely expressing curiosity, a request, or the symbolic act of presenting a flower or weapon.",
+        "text": "The Tripataka mudra, with the thumb, index and middle fingers together extended and the ring and little fingers bent, traditionally conveys the gesture of offering, blessing or a divine benediction; it often signifies \u201csalutation to the deity\u201d or the act of giving a gift. In a Bharatanatyam piece, the dancer is likely expressing reverence, invoking divine grace, or presenting something precious\u2014perhaps a flower, a garland, or a symbolic offering to the deity.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "offering",
+          "blessing",
+          "divine benediction",
+          "salutation to the deity",
+          "act of giving a gift",
+          "reverence",
+          "invoking divine grace",
+          "presenting something precious",
+          "garland",
+          "symbolic offering to the deity"
+        ],
+        "n_claims": 11,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Tripataka mudra, with the thumb, index and middle fingers together extended and the ring and little fingers bent, traditionally conveys the gesture of offering, blessing or a divine benediction; it often signifies \u201csalutation to the deity\u201d or the act of giving a gift.",
+            "claims": [
+              {
+                "text": "offering",
+                "canonical": null
+              },
+              {
+                "text": "blessing",
+                "canonical": null
+              },
+              {
+                "text": "divine benediction",
+                "canonical": null
+              },
+              {
+                "text": "salutation to the deity",
+                "canonical": null
+              },
+              {
+                "text": "act of giving a gift",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "In a Bharatanatyam piece, the dancer is likely expressing reverence, invoking divine grace, or presenting something precious\u2014perhaps a flower, a garland, or a symbolic offering to the deity.",
+            "claims": [
+              {
+                "text": "reverence",
+                "canonical": null
+              },
+              {
+                "text": "invoking divine grace",
+                "canonical": null
+              },
+              {
+                "text": "presenting something precious",
+                "canonical": null
+              },
+              {
+                "text": "flower",
+                "canonical": "ketaka flower"
+              },
+              {
+                "text": "garland",
+                "canonical": null
+              },
+              {
+                "text": "symbolic offering to the deity",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -160,16 +775,74 @@
       "context": "Suchi held forward to indicate singularity",
       "expected_meaning": "the number one",
       "rag": {
-        "text": "The forward\u2011pointing Suchi most directly conveys **the number one (Singular)**, as the canonical viniyoga \u201cSuchi: the number one (Suchi held forward to indicate singularity)\u201d describes. A forward\u2011pointing Suchi can also denote a place (city or town), but the explicit emphasis on singularity makes the \u201cone\u201d meaning the most probable.",
+        "text": "The dancer is most likely expressing the number one, as the Suchi mudra held forward traditionally denotes singularity.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 1,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer is most likely expressing the number one, as the Suchi mudra held forward traditionally denotes singularity.",
+            "claims": [
+              {
+                "text": "the number one",
+                "canonical": "the number one"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "The forward\u2011extended Suchi mudra signals \u201cone\u201d or \u201conly\u201d\u2014the dancer is pointing to a single, distinct entity, often a deity or a focal object in the story. By holding it forward, the gesture emphasizes singularity and the exclusive presence of that divine or principal figure.",
+        "text": "The dancer is likely invoking the idea of \u201cone\u201d or \u201cthe supreme,\u201d pointing forward with a single, clean hand to signify the oneness of the divine, the soul, or a singular truth in the narrative. This gesture often introduces a meditative or devotional mood, emphasizing focus on a single deity or concept.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": false
+        "hallucinated": true,
+        "unsupported_claims": [
+          "the soul",
+          "a singular truth"
+        ],
+        "n_claims": 6,
+        "contextual_correct": false,
+        "sentences": [
+          {
+            "sentence": "The dancer is likely invoking the idea of \u201cone\u201d or \u201cthe supreme,\u201d pointing forward with a single, clean hand to signify the oneness of the divine, the soul, or a singular truth in the narrative.",
+            "claims": [
+              {
+                "text": "the idea of \u201cone\u201d",
+                "canonical": "the number one"
+              },
+              {
+                "text": "the supreme",
+                "canonical": "Brahma"
+              },
+              {
+                "text": "the oneness of the divine",
+                "canonical": "Brahma"
+              },
+              {
+                "text": "the soul",
+                "canonical": null
+              },
+              {
+                "text": "a singular truth",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "This gesture often introduces a meditative or devotional mood, emphasizing focus on a single deity or concept.",
+            "claims": [
+              {
+                "text": "a single deity",
+                "canonical": "Brahma"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -177,16 +850,97 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "",
-        "grounded": false,
+        "text": "The dancer could be indicating any of the traditional meanings of the Suchi mudra\u2014pointing to a city or town, the sun, the world or universe, the number one, the number hundred, or Brahma\u2014since no additional context narrows the choice. All of these vina\u00adyogas are equally plausible for the gesture as described.",
+        "attempts": 1,
+        "errors": [],
+        "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer could be indicating any of the traditional meanings of the Suchi mudra\u2014pointing to a city or town, the sun, the world or universe, the number one, the number hundred, or Brahma\u2014since no additional context narrows the choice.",
+            "claims": [
+              {
+                "text": "city or town",
+                "canonical": "city or town"
+              },
+              {
+                "text": "the sun",
+                "canonical": "the sun"
+              },
+              {
+                "text": "the world or universe",
+                "canonical": "the world or universe"
+              },
+              {
+                "text": "the number one",
+                "canonical": "the number one"
+              },
+              {
+                "text": "the number hundred",
+                "canonical": "the number hundred"
+              },
+              {
+                "text": "Brahma",
+                "canonical": "Brahma"
+              }
+            ]
+          },
+          {
+            "sentence": "All of these vina\u00adyogas are equally plausible for the gesture as described.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "The\u202fSuchi\u202fmudra\u2014index finger extended upward\u2014signifies purity, auspiciousness and a respectful invocation. In Bharatanatyam it is most often used when the dancer is offering reverence to a deity or expressing a sincere request for blessings. It can also convey a gentle \u201cwho?\u201d or \u201cwhat?\u201d when the narrative calls for a question.",
+        "text": "The Suchi mudra, with the thumb and forefinger touching and the other fingers extended, traditionally signifies purity, a shining object, or a bright, auspicious deity; the dancer is likely conveying a sense of divine brilliance, an offering of a radiant jewel, or the luminous presence of a god or goddess.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "purity",
+          "a shining object",
+          "a bright, auspicious deity",
+          "divine brilliance",
+          "an offering of a radiant jewel",
+          "the luminous presence of a god or goddess"
+        ],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Suchi mudra, with the thumb and forefinger touching and the other fingers extended, traditionally signifies purity, a shining object, or a bright, auspicious deity; the dancer is likely conveying a sense of divine brilliance, an offering of a radiant jewel, or the luminous presence of a god or goddess.",
+            "claims": [
+              {
+                "text": "purity",
+                "canonical": null
+              },
+              {
+                "text": "a shining object",
+                "canonical": null
+              },
+              {
+                "text": "a bright, auspicious deity",
+                "canonical": null
+              },
+              {
+                "text": "divine brilliance",
+                "canonical": null
+              },
+              {
+                "text": "an offering of a radiant jewel",
+                "canonical": null
+              },
+              {
+                "text": "the luminous presence of a god or goddess",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -194,16 +948,71 @@
       "context": "Mayura held with arm curved to suggest a peacock's neck",
       "expected_meaning": "peacock",
       "rag": {
-        "text": "With the Mayura hand shaped and the arm curved like a peacock\u2019s neck, the dancer is most likely invoking the **Mayura\u202f\u2013\u202fpeacock** viniyoga. This gesture traditionally symbolizes the graceful, proud and vibrant qualities of the peacock, often used to portray beauty, splendor or the bird itself in a narrative.",
+        "text": "The dancer is most likely evoking the peacock, the traditional \u201cMayura\u201d meaning that is performed with the arm curved to suggest a peacock\u2019s neck.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 1,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer is most likely evoking the peacock, the traditional \u201cMayura\u201d meaning that is performed with the arm curved to suggest a peacock\u2019s neck.",
+            "claims": [
+              {
+                "text": "peacock",
+                "canonical": "peacock"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "The Mayura mudra, with the arm arched like a peacock\u2019s long neck, is traditionally used to evoke the graceful, proud strut of a peacock\u2014often symbolising beauty, love\u2011filled admiration, or the divine splendor of Lord Murugan\u2019s mount. In this context the dancer is most likely portraying a peacock in full display, inviting the audience to feel its radiant elegance and the joyous, flirtatious energy it embodies.",
+        "text": "The Mayura mudra, with the arm curved like a peacock\u2019s elegant neck, traditionally conveys the graceful beauty and pride of a peacock, often used to depict the goddess Parvati\u2019s adornments or to celebrate the splendor of nature. In this posture the dancer is likely expressing a sense of regal poise and joyous display, evoking the vivid, fluttering charm of the peacock\u2019s plumage.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
-        "hallucinated": false,
-        "contextual_correct": true
+        "hallucinated": true,
+        "unsupported_claims": [
+          "goddess Parvati\u2019s adornments",
+          "splendor of nature",
+          "regal poise and joyous display"
+        ],
+        "n_claims": 5,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The Mayura mudra, with the arm curved like a peacock\u2019s elegant neck, traditionally conveys the graceful beauty and pride of a peacock, often used to depict the goddess Parvati\u2019s adornments or to celebrate the splendor of nature.",
+            "claims": [
+              {
+                "text": "graceful beauty and pride of a peacock",
+                "canonical": "peacock"
+              },
+              {
+                "text": "goddess Parvati\u2019s adornments",
+                "canonical": null
+              },
+              {
+                "text": "splendor of nature",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "In this posture the dancer is likely expressing a sense of regal poise and joyous display, evoking the vivid, fluttering charm of the peacock\u2019s plumage.",
+            "claims": [
+              {
+                "text": "regal poise and joyous display",
+                "canonical": null
+              },
+              {
+                "text": "vivid, fluttering charm of the peacock\u2019s plumage",
+                "canonical": "peacock"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -211,16 +1020,94 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "The dancer could be evoking any of the several traditional meanings of the Mayura mudr\u0101, since no hand\u2011position or body cue is given.\u202fIf the hand is presented forward it may denote \u201ca famous or renowned person\u201d; if it moves near the eye it suggests \u201cwiping away tears\u201d; placed at the forehead it signals \u201cthe forehead\u201d (often a sign of reverence); a forceful movement away from the mouth can represent \u201cvomiting\u201d; a winding, sinuous motion suggests \u201ca creeper or vine\u201d; and a gentle flicking action can convey \u201cablution or sprinkling water.\u201d\u202fAny of these viniyogas are therefore equally plausible in the current context.",
+        "text": "The dancer could be invoking the image of a famous or celebrated person, or they might be portraying the gentle act of wiping away tears, a reverent touch to the forehead, the act of vomiting, a winding creeper, or a sprinkling of water\u2014each of these meanings is associated with the Mayura mudra in the traditional viniyogas. Without additional cues about hand movement or body position, all of these interpretations remain equally plausible.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer could be invoking the image of a famous or celebrated person, or they might be portraying the gentle act of wiping away tears, a reverent touch to the forehead, the act of vomiting, a winding creeper, or a sprinkling of water\u2014each of these meanings is associated with the Mayura mudra in the traditional viniyogas.",
+            "claims": [
+              {
+                "text": "famous or celebrated person",
+                "canonical": "a famous or renowned person"
+              },
+              {
+                "text": "wiping away tears",
+                "canonical": "wiping away tears"
+              },
+              {
+                "text": "reverent touch to the forehead",
+                "canonical": "the forehead"
+              },
+              {
+                "text": "act of vomiting",
+                "canonical": "vomiting"
+              },
+              {
+                "text": "winding creeper",
+                "canonical": "a creeper or vine"
+              },
+              {
+                "text": "sprinkling of water",
+                "canonical": "ablution or sprinkling water"
+              }
+            ]
+          },
+          {
+            "sentence": "Without additional cues about hand movement or body position, all of these interpretations remain equally plausible.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "The Mayura (peacock) mudr\u0101, with the fingers spread like a fanned feather, traditionally conveys the elegance and pride of the peacock\u2014symbolising beauty, grace and the joyous expression of love or devotion. In a dance piece it is often used to portray a lover\u2019s ecstatic longing, the divine play of a deity (such as Krishna\u2019s peacock\u2011feathered charm), or simply the splendor of nature itself.",
+        "text": "The Mayura (peacock) mudra, with the fingers curved like a blossoming flower and the hand gently lifted, traditionally conveys the graceful, flamboyant beauty of a peacock displaying its feathers. In Bharatanatyam this often expresses admiration, pride, or the splendor of a divine or heroic figure, evoking the vivid, radiant movement of a peacock\u2019s dance.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "admiration",
+          "pride"
+        ],
+        "n_claims": 5,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Mayura (peacock) mudra, with the fingers curved like a blossoming flower and the hand gently lifted, traditionally conveys the graceful, flamboyant beauty of a peacock displaying its feathers.",
+            "claims": [
+              {
+                "text": "graceful, flamboyant beauty of a peacock displaying its feathers",
+                "canonical": "peacock"
+              }
+            ]
+          },
+          {
+            "sentence": "In Bharatanatyam this often expresses admiration, pride, or the splendor of a divine or heroic figure, evoking the vivid, radiant movement of a peacock\u2019s dance.",
+            "claims": [
+              {
+                "text": "admiration",
+                "canonical": null
+              },
+              {
+                "text": "pride",
+                "canonical": null
+              },
+              {
+                "text": "splendor of a divine or heroic figure",
+                "canonical": "a famous or renowned person"
+              },
+              {
+                "text": "vivid, radiant movement of a peacock\u2019s dance",
+                "canonical": "peacock"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -228,16 +1115,61 @@
       "context": "Anjali held at the forehead",
       "expected_meaning": "salutation to deities",
       "rag": {
-        "text": "The dancer is most likely offering a **salutation to the deities**, since the Anjali mudra is placed at the forehead\u2014a direct match to the viniyoga \u201cAnjali: salutation to deities (Anjali held at the forehead).\u201d This gesture conveys reverence and devotion in the performance.",
+        "text": "With the Anjali mudra placed at the forehead, the dancer is most likely offering a salutation to the deities, as described in the Anjali\u202f\u2013\u202fsalutation to deities viniyoga.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 1,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "With the Anjali mudra placed at the forehead, the dancer is most likely offering a salutation to the deities, as described in the Anjali\u202f\u2013\u202fsalutation to deities viniyoga.",
+            "claims": [
+              {
+                "text": "offering a salutation to the deities",
+                "canonical": "salutation to deities"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "The Anjali mudra pressed to the forehead is the classic gesture of reverence and devotion\u2014\u200ba \u201cnamask\u0101ra\u201d to the divine or to a revered figure. In Bharatanatyam it signals the dancer is offering prayer, greeting the deity, or expressing deep respect and auspiciousness at the start of a piece.",
+        "text": "The dancer is likely offering reverence and devotion, perhaps greeting a deity or a revered person; the Anjali mudra at the forehead also conveys a heartfelt prayer or the sanctified union of mind and spirit in worship.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": false
+        "hallucinated": true,
+        "unsupported_claims": [
+          "heartfelt prayer",
+          "sanctified union of mind and spirit in worship"
+        ],
+        "n_claims": 4,
+        "contextual_correct": false,
+        "sentences": [
+          {
+            "sentence": "The dancer is likely offering reverence and devotion, perhaps greeting a deity or a revered person; the Anjali mudra at the forehead also conveys a heartfelt prayer or the sanctified union of mind and spirit in worship.",
+            "claims": [
+              {
+                "text": "greeting a deity",
+                "canonical": "salutation to deities"
+              },
+              {
+                "text": "greeting a revered person",
+                "canonical": "salutation to parents or respected persons"
+              },
+              {
+                "text": "heartfelt prayer",
+                "canonical": null
+              },
+              {
+                "text": "sanctified union of mind and spirit in worship",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -245,16 +1177,102 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "With only the Anjali mudr\u0101 indicated and no further context, the dancer could be offering any of its traditional salutations\u2014 to a deity (hands at the forehead), to a teacher or elder (hands at the face), to parents or respected persons (with a slight bow), or to a friend or equal (hands at the chest). Since we lack cues about the hand height or accompanying posture, all four viniyogas are equally plausible.",
+        "text": "The dancer is most likely offering a respectful greeting, and the exact nuance depends on where the hands are placed: if the palms meet at the forehead, it evokes the traditional salutation to a deity; if the hands are at the face, chest, or with a slight bow, they convey reverence to a teacher or elder, to a friend or equal, or to parents and respected persons respectively. Since the context does not specify the hand position, several of these vina\u200byogas are equally plausible.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 4,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer is most likely offering a respectful greeting, and the exact nuance depends on where the hands are placed: if the palms meet at the forehead, it evokes the traditional salutation to a deity; if the hands are at the face, chest, or with a slight bow, they convey reverence to a teacher or elder, to a friend or equal, or to parents and respected persons respectively.",
+            "claims": [
+              {
+                "text": "salutation to a deity",
+                "canonical": "salutation to deities"
+              },
+              {
+                "text": "reverence to a teacher or elder",
+                "canonical": "salutation to teachers or elders"
+              },
+              {
+                "text": "reverence to a friend or equal",
+                "canonical": "salutation to friends or equals"
+              },
+              {
+                "text": "reverence to parents and respected persons",
+                "canonical": "salutation to parents or respected persons"
+              }
+            ]
+          },
+          {
+            "sentence": "Since the context does not specify the hand position, several of these vina\u200byogas are equally plausible.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "Anjali\u202fmudra\u2014palms pressed together at the chest\u2014is the classic greeting of respect and devotion. The dancer is likely offering a heartfelt namask\u0101ra, either to a deity, a guru, or the audience, conveying humility, reverence and a sense of surrender. It can also serve as an opening \u201cpranam\u201d that invites the divine presence into the performance.",
+        "text": "The Anjali mudra, with both palms pressed together at the chest, traditionally conveys reverence, greeting, or a prayerful offering; the dancer is likely expressing devotion or respect, perhaps invoking a deity or welcoming a divine presence. It can also suggest humility and surrender within a devotional piece.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "humility",
+          "surrender"
+        ],
+        "n_claims": 9,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Anjali mudra, with both palms pressed together at the chest, traditionally conveys reverence, greeting, or a prayerful offering; the dancer is likely expressing devotion or respect, perhaps invoking a deity or welcoming a divine presence.",
+            "claims": [
+              {
+                "text": "reverence",
+                "canonical": "salutation to deities"
+              },
+              {
+                "text": "greeting",
+                "canonical": "salutation to friends or equals"
+              },
+              {
+                "text": "prayerful offering",
+                "canonical": "salutation to deities"
+              },
+              {
+                "text": "devotion",
+                "canonical": "salutation to deities"
+              },
+              {
+                "text": "respect",
+                "canonical": "salutation to teachers or elders"
+              },
+              {
+                "text": "invoking a deity",
+                "canonical": "salutation to deities"
+              },
+              {
+                "text": "welcoming a divine presence",
+                "canonical": "salutation to deities"
+              }
+            ]
+          },
+          {
+            "sentence": "It can also suggest humility and surrender within a devotional piece.",
+            "claims": [
+              {
+                "text": "humility",
+                "canonical": null
+              },
+              {
+                "text": "surrender",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -262,16 +1280,82 @@
       "context": "Kapotha held forward at the chest",
       "expected_meaning": "humble reception of a guest",
       "rag": {
-        "text": "The dancer is most likely portraying the **humble reception of a guest**\u2014the Kapotha held forward at the chest (Viniyoga\u202f\u201chumble reception of a guest\u201d). This gesture conveys warm welcome and respectful hospitality, inviting the viewer to feel the graciousness of the moment.",
+        "text": "With the Kapotha held forward at the chest, the dancer is most likely expressing the humble reception of a guest, as described in the Kapotha viniyoga for welcoming someone respectfully. This position aligns directly with the traditional meaning of a gracious, modest greeting.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 2,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "With the Kapotha held forward at the chest, the dancer is most likely expressing the humble reception of a guest, as described in the Kapotha viniyoga for welcoming someone respectfully.",
+            "claims": [
+              {
+                "text": "humble reception of a guest",
+                "canonical": "humble reception of a guest"
+              }
+            ]
+          },
+          {
+            "sentence": "This position aligns directly with the traditional meaning of a gracious, modest greeting.",
+            "claims": [
+              {
+                "text": "gracious, modest greeting",
+                "canonical": "humble reception of a guest"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "Kapotha (the \u201cpigeon\u2011beak\u201d mudra",
+        "text": "With the Kapotha (the \u201cfist\u201d) placed forward at the chest, the dancer is typically invoking a sense of strength and resolve, often portraying a warrior\u2019s courage or the resolute heart of a deity. It can also signify the inner fire that fuels devotion, urging the audience to feel the intensity of the character\u2019s purpose.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": false
+        "hallucinated": true,
+        "unsupported_claims": [
+          "strength and resolve",
+          "warrior's courage",
+          "resolute heart of a deity",
+          "inner fire that fuels devotion",
+          "intensity of the character's purpose"
+        ],
+        "n_claims": 5,
+        "contextual_correct": false,
+        "sentences": [
+          {
+            "sentence": "With the Kapotha (the \u201cfist\u201d) placed forward at the chest, the dancer is typically invoking a sense of strength and resolve, often portraying a warrior\u2019s courage or the resolute heart of a deity.",
+            "claims": [
+              {
+                "text": "strength and resolve",
+                "canonical": null
+              },
+              {
+                "text": "warrior's courage",
+                "canonical": null
+              },
+              {
+                "text": "resolute heart of a deity",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "It can also signify the inner fire that fuels devotion, urging the audience to feel the intensity of the character\u2019s purpose.",
+            "claims": [
+              {
+                "text": "inner fire that fuels devotion",
+                "canonical": null
+              },
+              {
+                "text": "intensity of the character's purpose",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -279,16 +1363,107 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "With the Kapotha\u202fmudra and no additional cues about hand height or body posture, the dancer could be conveying any of its traditional meanings. It may signify a humble reception of a guest, a respectful conversation, an address to an elder, a salutation, or an affirmative \u201cyes.\u201d Since the context is unclear, all of these viniyogas remain equally plausible.",
+        "text": "The dancer is likely portraying a respectful interaction\u2014perhaps greeting or receiving a guest\u2014since Kapotha is traditionally used for humble reception, salutation, or addressing an elder. Without additional cues, the scene could also suggest a polite conversation or an assent, as those meanings share the same hand shape. Thus several of these respectful vina\u00adyogas are equally plausible.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer is likely portraying a respectful interaction\u2014perhaps greeting or receiving a guest\u2014since Kapotha is traditionally used for humble reception, salutation, or addressing an elder.",
+            "claims": [
+              {
+                "text": "greeting or receiving a guest",
+                "canonical": "humble reception of a guest"
+              },
+              {
+                "text": "humble reception",
+                "canonical": "humble reception of a guest"
+              },
+              {
+                "text": "salutation",
+                "canonical": "salutation"
+              },
+              {
+                "text": "addressing an elder",
+                "canonical": "addressing an elder respectfully"
+              }
+            ]
+          },
+          {
+            "sentence": "Without additional cues, the scene could also suggest a polite conversation or an assent, as those meanings share the same hand shape.",
+            "claims": [
+              {
+                "text": "polite conversation",
+                "canonical": "respectful conversation"
+              },
+              {
+                "text": "assent",
+                "canonical": "agreement or assent (yes)"
+              }
+            ]
+          },
+          {
+            "sentence": "Thus several of these respectful vina\u00adyogas are equally plausible.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "Kapotha (the \u201cdove\u201d mudra) is used to convey yearning and tender devotion\u2014like a lover or a devotee searching for the beloved. The dancer is most likely expressing gentle longing, a soft appeal to the divine, or the sweet anticipation of reunion with a cherished one.",
+        "text": "The Kapotha mudra, formed by bending the fingers into a gentle cup, is traditionally used to convey the act of receiving, holding, or offering something sacred\u2014often a fragrant offering, a pot of holy water, or a deity\u2019s benediction. In this context the dancer is likely expressing devotion and reverence, inviting the divine presence to be embraced and shared with the audience.",
+        "attempts": 1,
+        "errors": [],
         "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": null
+        "hallucinated": true,
+        "unsupported_claims": [
+          "receiving, holding, or offering something sacred",
+          "fragrant offering",
+          "pot of holy water",
+          "deity\u2019s benediction",
+          "devotion and reverence",
+          "inviting the divine presence to be embraced and shared"
+        ],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Kapotha mudra, formed by bending the fingers into a gentle cup, is traditionally used to convey the act of receiving, holding, or offering something sacred\u2014often a fragrant offering, a pot of holy water, or a deity\u2019s benediction.",
+            "claims": [
+              {
+                "text": "receiving, holding, or offering something sacred",
+                "canonical": null
+              },
+              {
+                "text": "fragrant offering",
+                "canonical": null
+              },
+              {
+                "text": "pot of holy water",
+                "canonical": null
+              },
+              {
+                "text": "deity\u2019s benediction",
+                "canonical": null
+              }
+            ]
+          },
+          {
+            "sentence": "In this context the dancer is likely expressing devotion and reverence, inviting the divine presence to be embraced and shared with the audience.",
+            "claims": [
+              {
+                "text": "devotion and reverence",
+                "canonical": null
+              },
+              {
+                "text": "inviting the divine presence to be embraced and shared",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -296,16 +1471,90 @@
       "context": "Garuda held high with wings outspread",
       "expected_meaning": "Garuda, the king of birds",
       "rag": {
-        "text": "The dancer is most likely embodying **Garuda\u202f\u2013\u202fthe king of birds**, since the gesture is held high with the wings fully outstretched. This conveys the majestic, soaring nature of Garuda, celebrating his regal and expansive presence. If the movement were paired with a sweeping arm motion, the \u201ceagle in flight\u201d meaning would also become plausible, but the current pose points to the first viniyoga.",
+        "text": "The dancer\u2019s Garuda held high with the wings outspread most likely evokes Garuda as the king of birds, suggesting a majestic, soaring presence; it can also be read as an eagle in flight, emphasizing swift, soaring movement. Both of these traditional meanings are equally appropriate for this gesture.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 2,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer\u2019s Garuda held high with the wings outspread most likely evokes Garuda as the king of birds, suggesting a majestic, soaring presence; it can also be read as an eagle in flight, emphasizing swift, soaring movement.",
+            "claims": [
+              {
+                "text": "Garuda as the king of birds",
+                "canonical": "Garuda, the king of birds"
+              },
+              {
+                "text": "an eagle in flight",
+                "canonical": "an eagle in flight"
+              }
+            ]
+          },
+          {
+            "sentence": "Both of these traditional meanings are equally appropriate for this gesture.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "Holding the Garuda mudr\u0101 high with the fingers spread like wings is the classic depiction of **Garuda, the divine eagle and mount of Lord\u202fVishnu**. The dancer is likely expressing the soaring, heroic spirit of the celestial bird\u2014signifying victory, devotion and the soul\u2019s aspiration to rise above worldly bounds.",
+        "text": "The dancer is invoking the majestic Garuda, the celestial eagle, symbolizing heroic strength, swift movement and divine protection; the uplifted, out\u2011stretched wings convey a soaring, triumphant energy often used to depict a king\u2019s valour, a deity\u2019s arrival, or the soul\u2019s ascent toward the heavens.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": true,
-        "contextual_correct": false
+        "unsupported_claims": [
+          "heroic strength",
+          "swift movement",
+          "divine protection",
+          "soaring, triumphant energy",
+          "a king\u2019s valour",
+          "a deity\u2019s arrival",
+          "the soul\u2019s ascent toward the heavens"
+        ],
+        "n_claims": 8,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer is invoking the majestic Garuda, the celestial eagle, symbolizing heroic strength, swift movement and divine protection; the uplifted, out\u2011stretched wings convey a soaring, triumphant energy often used to depict a king\u2019s valour, a deity\u2019s arrival, or the soul\u2019s ascent toward the heavens.",
+            "claims": [
+              {
+                "text": "Garuda, the celestial eagle",
+                "canonical": "Garuda, the king of birds"
+              },
+              {
+                "text": "heroic strength",
+                "canonical": null
+              },
+              {
+                "text": "swift movement",
+                "canonical": null
+              },
+              {
+                "text": "divine protection",
+                "canonical": null
+              },
+              {
+                "text": "soaring, triumphant energy",
+                "canonical": null
+              },
+              {
+                "text": "a king\u2019s valour",
+                "canonical": null
+              },
+              {
+                "text": "a deity\u2019s arrival",
+                "canonical": null
+              },
+              {
+                "text": "the soul\u2019s ascent toward the heavens",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -313,16 +1562,101 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "The Garuda mudr\u0101 can convey several related ideas: held high with the arms spread like a king\u2011of\u2011birds, swept forward as an eagle in flight, or cupped as if bearing the deity Vishnu on its back.\u202fSince no additional posture or narrative clues are given, any of these three canonical\u202fGaruda\u202fviniyogas could be the dancer\u2019s intention.",
+        "text": "The dancer is likely portraying Garuda, the divine eagle, and could be evoking either the soaring bird with wings outstretched or the majestic mount of Vishnu that carries the deity. Both the \u201cGaruda, the king of birds\u201d and the \u201ceagle in flight\u201d vina\u00adyogas fit a sweeping, elevated hand, while the \u201cVishnu\u2019s mount\u201d version would suggest a devotional bearing of a god. Either of these interpretations is plausible given the Garuda mudra.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 6,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer is likely portraying Garuda, the divine eagle, and could be evoking either the soaring bird with wings outstretched or the majestic mount of Vishnu that carries the deity.",
+            "claims": [
+              {
+                "text": "Garuda, the divine eagle",
+                "canonical": "Garuda, the king of birds"
+              },
+              {
+                "text": "the soaring bird with wings outstretched",
+                "canonical": "an eagle in flight"
+              },
+              {
+                "text": "the majestic mount of Vishnu",
+                "canonical": "Vishnu's mount"
+              }
+            ]
+          },
+          {
+            "sentence": "Both the \u201cGaruda, the king of birds\u201d and the \u201ceagle in flight\u201d vina\u00adyogas fit a sweeping, elevated hand, while the \u201cVishnu\u2019s mount\u201d version would suggest a devotional bearing of a god.",
+            "claims": [
+              {
+                "text": "Garuda, the king of birds",
+                "canonical": "Garuda, the king of birds"
+              },
+              {
+                "text": "eagle in flight",
+                "canonical": "an eagle in flight"
+              },
+              {
+                "text": "Vishnu\u2019s mount",
+                "canonical": "Vishnu's mount"
+              }
+            ]
+          },
+          {
+            "sentence": "Either of these interpretations is plausible given the Garuda mudra.",
+            "claims": []
+          }
+        ]
       },
       "no_rag": {
-        "text": "",
-        "grounded": false,
-        "hallucinated": false,
-        "contextual_correct": null
+        "text": "In the Garuda mudra, the dancer\u2019s hand is shaped like a bird\u2019s beak with the thumb and middle finger extended while the other fingers are folded, evoking the majestic Garuda, the divine eagle. This mudra is used to convey soaring power, heroic bravery and the triumphant arrival of a divine messenger or warrior, often in a scene of conquest or celestial descent.",
+        "attempts": 1,
+        "errors": [],
+        "grounded": true,
+        "hallucinated": true,
+        "unsupported_claims": [
+          "soaring power",
+          "heroic bravery",
+          "triumphant arrival of a divine messenger or warrior",
+          "scene of conquest or celestial descent"
+        ],
+        "n_claims": 5,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "In the Garuda mudra, the dancer\u2019s hand is shaped like a bird\u2019s beak with the thumb and middle finger extended while the other fingers are folded, evoking the majestic Garuda, the divine eagle.",
+            "claims": [
+              {
+                "text": "Garuda, the divine eagle",
+                "canonical": "Garuda, the king of birds"
+              }
+            ]
+          },
+          {
+            "sentence": "This mudra is used to convey soaring power, heroic bravery and the triumphant arrival of a divine messenger or warrior, often in a scene of conquest or celestial descent.",
+            "claims": [
+              {
+                "text": "soaring power",
+                "canonical": null
+              },
+              {
+                "text": "heroic bravery",
+                "canonical": null
+              },
+              {
+                "text": "triumphant arrival of a divine messenger or warrior",
+                "canonical": null
+              },
+              {
+                "text": "scene of conquest or celestial descent",
+                "canonical": null
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -330,16 +1664,67 @@
       "context": "Shanka held near the mouth as if blowing",
       "expected_meaning": "a conch shell",
       "rag": {
-        "text": "The dancer is most likely embodying **Shanka\u202f\u2014\u202fthe conch shell**, using the gesture near the mouth to imitate blowing the shell and producing its resonant call. This conveys the traditional \u201cblowing of the conch\u201d that announces a divine or ceremonial moment. (The other Shanka\u202fviniyogas\u2014sacred invocation raised high or ritual ablution\u2014are less fitting for this hand\u2011position.)",
+        "text": "With the Shanka held near the mouth as if blowing, the dancer is most likely invoking the first viniyoga, the conch shell itself, used to signal the beginning of a ritual or to summon divine attention. This gesture can also suggest the sacred sound or invocation aspect of the Shanka, but the blowing position points primarily to the conch\u2011shell meaning.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": true
+        "unsupported_claims": [],
+        "n_claims": 3,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "With the Shanka held near the mouth as if blowing, the dancer is most likely invoking the first viniyoga, the conch shell itself, used to signal the beginning of a ritual or to summon divine attention.",
+            "claims": [
+              {
+                "text": "the conch shell itself",
+                "canonical": "a conch shell"
+              }
+            ]
+          },
+          {
+            "sentence": "This gesture can also suggest the sacred sound or invocation aspect of the Shanka, but the blowing position points primarily to the conch\u2011shell meaning.",
+            "claims": [
+              {
+                "text": "the sacred sound or invocation aspect",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "the conch-shell meaning",
+                "canonical": "a conch shell"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "Holding the **Shanka** near the mouth as if blowing the conch typically announces an auspicious beginning or summons the divine\u2014much like the ritual \u201cshankha dhvani\u201d that calls the gods to listen. In Bharatanatyam it often conveys the sound of the conch\u202f\u2014\u202fthe sacred \u201cOm\u201d or the arrival of a deity such as Krishna or a celestial warrior\u2014signalling a moment of reverence",
+        "text": "The dancer is likely portraying the act of blowing a conch shell, invoking the auspicious sound that announces a divine or heroic event; it can also suggest the call to prayer or the arrival of a celestial messenger, inviting the audience to feel reverence and anticipation.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": false
+        "unsupported_claims": [],
+        "n_claims": 3,
+        "contextual_correct": true,
+        "sentences": [
+          {
+            "sentence": "The dancer is likely portraying the act of blowing a conch shell, invoking the auspicious sound that announces a divine or heroic event; it can also suggest the call to prayer or the arrival of a celestial messenger, inviting the audience to feel reverence and anticipation.",
+            "claims": [
+              {
+                "text": "blowing a conch shell",
+                "canonical": "a conch shell"
+              },
+              {
+                "text": "invoking the auspicious sound",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "call to prayer",
+                "canonical": "a sacred sound or invocation"
+              }
+            ]
+          }
+        ]
       }
     },
     {
@@ -347,16 +1732,83 @@
       "context": null,
       "expected_meaning": null,
       "rag": {
-        "text": "The dancer could be evoking any of the three traditional meanings of the Shanka mudr\u0101:\u202fraising the hand high to invoke a sacred sound, holding the hand forward in reverent gesture for a ritual ablution, or bringing the hand to the mouth as if blowing a conch shell.\u202fBecause no additional context (hand height, orientation, or accompanying posture) is given, all three viniyogas are equally plausible interpretations.",
+        "text": "The dancer is likely invoking the sacred sound of the conch, as the Shanka mudra traditionally signifies a divine call; it can also suggest a ritual ablution, so both the \u201csacred sound or invocation\u201d and the \u201critual ablution\u201d meanings are plausible.",
+        "attempts": 1,
+        "errors": [],
         "grounded": true,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 3,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The dancer is likely invoking the sacred sound of the conch, as the Shanka mudra traditionally signifies a divine call; it can also suggest a ritual ablution, so both the \u201csacred sound or invocation\u201d and the \u201critual ablution\u201d meanings are plausible.",
+            "claims": [
+              {
+                "text": "sacred sound of the conch",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "divine call",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "ritual ablution",
+                "canonical": "ritual ablution"
+              }
+            ]
+          }
+        ]
       },
       "no_rag": {
-        "text": "The Shanka mudra\u2014fingers curved to form the shape of a conch\u2014generally signifies the sacred conch shell, invoking the divine \u201cshankh\u201d sound that heralds auspicious beginnings or calls the presence of a deity (often Vishnu). In a dance phrase it can convey the ringing of a ceremonial conch, the call to battle, or the pure, resonant \u201cOm\u201d that awakens spiritual energy.",
-        "grounded": true,
+        "text": "The Shanka (conch) mudra, with the thumb and middle finger curved together while the other fingers are extended, traditionally signifies the resonant call of a deity or the auspicious sound of a conch announcing a divine presence. In a Bharatanatyam piece, the dancer is likely evoking a celestial proclamation\u2014perhaps announcing the arrival of a god, invoking blessings, or celebrating a festive, reverent moment.",
+        "attempts": 1,
+        "errors": [],
+        "grounded": false,
         "hallucinated": false,
-        "contextual_correct": null
+        "unsupported_claims": [],
+        "n_claims": 7,
+        "contextual_correct": null,
+        "sentences": [
+          {
+            "sentence": "The Shanka (conch) mudra, with the thumb and middle finger curved together while the other fingers are extended, traditionally signifies the resonant call of a deity or the auspicious sound of a conch announcing a divine presence.",
+            "claims": [
+              {
+                "text": "resonant call of a deity",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "auspicious sound of a conch",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "announcing a divine presence",
+                "canonical": "a sacred sound or invocation"
+              }
+            ]
+          },
+          {
+            "sentence": "In a Bharatanatyam piece, the dancer is likely evoking a celestial proclamation\u2014perhaps announcing the arrival of a god, invoking blessings, or celebrating a festive, reverent moment.",
+            "claims": [
+              {
+                "text": "celestial proclamation",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "announcing the arrival of a god",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "invoking blessings",
+                "canonical": "a sacred sound or invocation"
+              },
+              {
+                "text": "celebrating a festive, reverent moment",
+                "canonical": "a sacred sound or invocation"
+              }
+            ]
+          }
+        ]
       }
     }
   ]

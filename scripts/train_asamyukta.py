@@ -1,4 +1,13 @@
-"""Train asamyukta classifier — MLP baseline and attention model."""
+"""Train asamyukta classifier — MLP baseline and attention model.
+
+Reproduce the shipped one-hand model (checkpoints/asamyukta_attention.pt):
+    python scripts/train_asamyukta.py --arch attention --seed 42
+
+Each model is seeded just before it is built, and the data order and all
+augmentation draws come from generators seeded from --seed, so a rerun gives
+the same weights. Checked on CPU and on Apple's MPS backend with the same
+torch version (2.12); other versions or hardware may differ slightly.
+"""
 import argparse
 import sys
 from pathlib import Path
@@ -12,8 +21,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.data.preprocess import build_asamyukta_dataset, horizontal_flip, random_rotate
 from src.models.classifier import MLPClassifier, AttentionClassifier
 
+DEFAULT_EPOCHS = 80
 
-def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5, rotate_prob=0.8):
+
+def seed_everything(seed: int):
+    torch.manual_seed(seed)
+    np.random.seed(seed)
+
+
+def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5,
+                    rotate_prob=0.8, max_tilt_deg=0.0, seed=42):
+    rng = np.random.default_rng(seed)
     x_train = torch.from_numpy(data["x_train"]).float()
     y_train = torch.from_numpy(data["y_train"]).long()
     x_val = torch.from_numpy(data["x_val"]).float().to(device)
@@ -22,6 +40,7 @@ def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5, 
     loader = DataLoader(
         TensorDataset(x_train, y_train),
         batch_size=batch_size, shuffle=True,
+        generator=torch.Generator().manual_seed(seed),
     )
     model = model.to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=lr, weight_decay=1e-4)
@@ -34,13 +53,13 @@ def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5, 
         for xb, yb in loader:
             xb_np = xb.numpy()
             if flip_prob > 0:
-                flip = np.random.rand(len(xb_np)) < flip_prob
+                flip = rng.random(len(xb_np)) < flip_prob
                 if flip.any():
                     xb_np[flip] = horizontal_flip(xb_np[flip])
             if rotate_prob > 0:
-                rotate = np.random.rand(len(xb_np)) < rotate_prob
+                rotate = rng.random(len(xb_np)) < rotate_prob
                 if rotate.any():
-                    xb_np[rotate] = random_rotate(xb_np[rotate])
+                    xb_np[rotate] = random_rotate(xb_np[rotate], max_tilt_deg=max_tilt_deg, rng=rng)
             xb = torch.from_numpy(xb_np).to(device)
             yb = yb.to(device)
             logits = model(xb)
@@ -69,40 +88,39 @@ def train_one_model(model, data, epochs, batch_size, lr, device, flip_prob=0.5, 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--epochs", type=int, default=50)
+    parser.add_argument("--epochs", type=int, default=DEFAULT_EPOCHS)
     parser.add_argument("--batch-size", type=int, default=64)
-    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument("--seed", type=int, default=42, help="training seed")
+    parser.add_argument("--split-seed", type=int, default=42, help="train/val split seed")
+    parser.add_argument("--arch", choices=["mlp", "attention", "both"], default="both")
+    parser.add_argument("--checkpoint-dir", default="checkpoints")
+    parser.add_argument("--device", default="mps" if torch.backends.mps.is_available() else "cpu")
     args = parser.parse_args()
+    print(f"Device: {args.device}")
 
-    torch.manual_seed(args.seed)
-    np.random.seed(args.seed)
+    data = build_asamyukta_dataset(seed=args.split_seed)
+    print(f"Classes: {data['n_classes']}, train: {data['n_train']}, val: {data['n_val']}, test: {data['n_test']} (not used here)\n")
 
-    device = "mps" if torch.backends.mps.is_available() else "cpu"
-    print(f"Device: {device}")
-
-    data = build_asamyukta_dataset(seed=args.seed)
-    print(f"Classes: {data['n_classes']}, train: {data['n_train']}, val: {data['n_val']}\n")
-
-    Path("checkpoints").mkdir(exist_ok=True)
-
-    print("[1/2] MLP baseline")
-    mlp = MLPClassifier(n_classes=data["n_classes"])
-    mlp_acc, mlp_state = train_one_model(mlp, data, args.epochs, args.batch_size, 1e-3, device)
-    torch.save({"state_dict": mlp_state, "class_names": data["class_names"], "arch": "mlp"},
-               "checkpoints/asamyukta_mlp.pt")
-    print(f"MLP best val acc: {mlp_acc:.4f}\n")
-
-    print("[2/2] Attention model")
-    attn = AttentionClassifier(n_classes=data["n_classes"])
-    attn_acc, attn_state = train_one_model(attn, data, args.epochs, args.batch_size, 1e-3, device)
-    torch.save({"state_dict": attn_state, "class_names": data["class_names"], "arch": "attention"},
-               "checkpoints/asamyukta_attention.pt")
-    print(f"Attention best val acc: {attn_acc:.4f}\n")
+    out = Path(args.checkpoint_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    results = {}
+    for arch, cls in [("mlp", MLPClassifier), ("attention", AttentionClassifier)]:
+        if args.arch not in (arch, "both"):
+            continue
+        print(f"Training {arch} (seed {args.seed}, {args.epochs} epochs)")
+        seed_everything(args.seed)
+        model = cls(n_classes=data["n_classes"])
+        acc, state = train_one_model(model, data, args.epochs, args.batch_size, 1e-3,
+                                     args.device, seed=args.seed)
+        torch.save({"state_dict": state, "class_names": data["class_names"], "arch": arch,
+                    "seed": args.seed, "epochs": args.epochs, "split_seed": args.split_seed},
+                   out / f"asamyukta_{arch}.pt")
+        results[arch] = acc
+        print(f"{arch} best val acc: {acc:.4f}\n")
 
     print(f"=== {data['n_classes']}-class asamyukta ===")
-    print(f"MLP baseline:   {mlp_acc:.4f}")
-    print(f"Attention:      {attn_acc:.4f}")
-    print(f"Delta:          {(attn_acc - mlp_acc) * 100:+.2f} pp")
+    for arch, acc in results.items():
+        print(f"{arch:<10} {acc:.4f}")
 
 
 if __name__ == "__main__":
